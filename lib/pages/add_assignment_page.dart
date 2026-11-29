@@ -8,6 +8,7 @@ import '../data/user_stats.dart';
 import '../widgets/jimmy_top_bar.dart';
 import '../widgets/level_widgets.dart';
 import '../widgets/points_info_dialog.dart';
+import '../widgets/points_reward_dialog.dart';
 
 part 'add_assignment/points_helpers.dart';
 part 'add_assignment/form_layout.dart';
@@ -776,10 +777,11 @@ class _AddAssignmentPageState extends State<AddAssignmentPage> {
 
         await batch.commit();
 
-        // "Level up!" dialog (before closing the page).
-        await _showLevelUpIfNeeded(
+        // Points pop-up + "Level up!" (before closing the
+        // page).
+        await _showRewardsAndLevelUp(
           pointsBefore: pointsBefore,
-          pointsAdded: pointsResult.total,
+          result: pointsResult,
         );
 
         // Recalculate statistics, weekly goal and streak
@@ -792,16 +794,17 @@ class _AddAssignmentPageState extends State<AddAssignmentPage> {
 
         if (!mounted) return;
 
-        ScaffoldMessenger.of(context)
-            .showSnackBar(
-          SnackBar(
-            content: Text(
-              pointsResult.hasRewards
-                  ? 'Progress updated! +${pointsResult.total} points earned 🎉'
-                  : 'Progress updated successfully!',
+        // The points pop-up already celebrated the reward.
+        if (!pointsResult.hasRewards) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Progress updated successfully!',
+              ),
             ),
-          ),
-        );
+          );
+        }
 
         Navigator.pop(
           context,
@@ -989,10 +992,11 @@ class _AddAssignmentPageState extends State<AddAssignmentPage> {
 
       await batch.commit();
 
-      // "Level up!" dialog (before closing the page).
-      await _showLevelUpIfNeeded(
+      // Points pop-up + "Level up!" (before closing the
+      // page).
+      await _showRewardsAndLevelUp(
         pointsBefore: pointsBefore,
-        pointsAdded: pointsResult.total,
+        result: pointsResult,
       );
 
       // Recalculate statistics (runs in the background).
@@ -1000,14 +1004,17 @@ class _AddAssignmentPageState extends State<AddAssignmentPage> {
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context)
-          .showSnackBar(
-        SnackBar(
-          content: Text(
-            'Assignment saved! +${pointsResult.total} points earned 🎉',
+      // The points pop-up already celebrated the reward.
+      if (!pointsResult.hasRewards) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Assignment saved!',
+            ),
           ),
-        ),
-      );
+        );
+      }
 
       Navigator.pop(
         context,

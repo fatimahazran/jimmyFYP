@@ -447,7 +447,9 @@ class _LeaderboardPageState
                 CrossAxisAlignment.end,
             children: [
               Expanded(
-                child: _podiumPlace(
+                child: _PodiumRise(
+                  order: 1,
+                  child: _podiumPlace(
                   at(1),
                   place: 2,
                   height: 92,
@@ -458,20 +460,6 @@ class _LeaderboardPageState
                   isMe: at(1)?.uid ==
                       myUid,
                 ),
-              ),
-
-              const SizedBox(
-                width: 10,
-              ),
-
-              Expanded(
-                child: _podiumPlace(
-                  at(0),
-                  place: 1,
-                  height: 128,
-                  color: yellowColor,
-                  isMe: at(0)?.uid ==
-                      myUid,
                 ),
               ),
 
@@ -480,7 +468,27 @@ class _LeaderboardPageState
               ),
 
               Expanded(
-                child: _podiumPlace(
+                child: _PodiumRise(
+                  order: 2,
+                  child: _podiumPlace(
+                  at(0),
+                  place: 1,
+                  height: 128,
+                  color: yellowColor,
+                  isMe: at(0)?.uid ==
+                      myUid,
+                ),
+                ),
+              ),
+
+              const SizedBox(
+                width: 10,
+              ),
+
+              Expanded(
+                child: _PodiumRise(
+                  order: 0,
+                  child: _podiumPlace(
                   at(2),
                   place: 3,
                   height: 70,
@@ -490,6 +498,7 @@ class _LeaderboardPageState
                   ),
                   isMe: at(2)?.uid ==
                       myUid,
+                ),
                 ),
               ),
             ],
@@ -552,12 +561,7 @@ class _LeaderboardPageState
     return Column(
       children: [
         if (place == 1)
-          const Text(
-            '👑',
-            style: TextStyle(
-              fontSize: 24,
-            ),
-          ),
+          const _BobbingCrown(),
 
         Container(
           width: avatarSize,
@@ -575,6 +579,19 @@ class _LeaderboardPageState
                   : Colors.white,
               width: 3,
             ),
+            // #1 glows a little.
+            boxShadow: place == 1
+                ? [
+                    BoxShadow(
+                      color: yellowColor
+                          .withValues(
+                        alpha: 0.5,
+                      ),
+                      blurRadius: 18,
+                      spreadRadius: 2,
+                    ),
+                  ]
+                : null,
           ),
           child: Text(
             avatar.emoji,
@@ -1500,6 +1517,118 @@ class _ShareMessageDialogState
           ),
         ),
       ),
+    );
+  }
+}
+
+// ===========================================================
+// PODIUM ANIMATIONS
+// ===========================================================
+
+/// Slides a podium place up and fades it in.
+/// order 0 = first to appear (3rd place), 2 = last (1st).
+class _PodiumRise extends StatelessWidget {
+  final int order;
+  final Widget child;
+
+  const _PodiumRise({
+    required this.order,
+    required this.child,
+  });
+
+  @override
+  Widget build(
+    BuildContext context,
+  ) {
+    final double start =
+        order * 0.2;
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween(
+        begin: 0,
+        end: 1,
+      ),
+      duration: const Duration(
+        milliseconds: 1100,
+      ),
+      curve: Interval(
+        start,
+        (start + 0.6).clamp(0.0, 1.0),
+        curve: Curves.easeOutBack,
+      ),
+      child: child,
+      builder: (context, t, child) {
+        return Opacity(
+          opacity: t.clamp(0.0, 1.0),
+          child: Transform.translate(
+            offset: Offset(
+              0,
+              (1 - t) * 60,
+            ),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The 1st place crown, gently floating up and down.
+class _BobbingCrown extends StatefulWidget {
+  const _BobbingCrown();
+
+  @override
+  State<_BobbingCrown> createState() =>
+      _BobbingCrownState();
+}
+
+class _BobbingCrownState extends State<_BobbingCrown>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller =
+      AnimationController(
+    vsync: this,
+    duration: const Duration(
+      milliseconds: 1400,
+    ),
+  )..repeat(
+      reverse: true,
+    );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(
+    BuildContext context,
+  ) {
+    return AnimatedBuilder(
+      animation: _controller,
+      child: const Text(
+        '👑',
+        style: TextStyle(
+          fontSize: 24,
+        ),
+      ),
+      builder: (context, child) {
+        final double t =
+            Curves.easeInOut.transform(
+          _controller.value,
+        );
+
+        return Transform.translate(
+          offset: Offset(
+            0,
+            -4 * t,
+          ),
+          child: Transform.rotate(
+            angle: (t - 0.5) * 0.12,
+            child: child,
+          ),
+        );
+      },
     );
   }
 }

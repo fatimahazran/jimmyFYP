@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../data/level_rules.dart';
@@ -160,16 +162,30 @@ class LevelProgressCard extends StatelessWidget {
                       BorderRadius.circular(
                     20,
                   ),
+                  // Fills up when the card first appears, and
+                  // slides to the new value when points change.
                   child:
-                      LinearProgressIndicator(
-                    value: info.progress,
-                    minHeight: 9,
-                    backgroundColor:
-                        Colors.white
-                            .withValues(
-                      alpha: 0.15,
+                      TweenAnimationBuilder<double>(
+                    tween: Tween(
+                      begin: 0,
+                      end: info.progress,
                     ),
-                    color: _yellowColor,
+                    duration: const Duration(
+                      milliseconds: 1200,
+                    ),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, value, _) {
+                      return LinearProgressIndicator(
+                        value: value,
+                        minHeight: 9,
+                        backgroundColor:
+                            Colors.white
+                                .withValues(
+                          alpha: 0.15,
+                        ),
+                        color: _yellowColor,
+                      );
+                    },
                   ),
                 ),
 
@@ -492,148 +508,379 @@ Future<void> showLevelUpDialog(
   return showDialog<void>(
     context: context,
     builder: (context) {
-      return Dialog(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
-        shape:
-            RoundedRectangleBorder(
-          borderRadius:
-              BorderRadius.circular(
-            24,
-          ),
-        ),
-        child: ConstrainedBox(
-          constraints:
-              const BoxConstraints(
-            maxWidth: 360,
-          ),
-          child: Padding(
-            padding:
-                const EdgeInsets.all(
-              28,
-            ),
-            child: Column(
-              mainAxisSize:
-                  MainAxisSize.min,
-              children: [
-                const Text(
-                  '🎉',
-                  style: TextStyle(
-                    fontSize: 34,
-                  ),
-                ),
-
-                const SizedBox(
-                  height: 6,
-                ),
-
-                const Text(
-                  'Level up!',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight:
-                        FontWeight.w800,
-                    color: _darkColor,
-                  ),
-                ),
-
-                const SizedBox(
-                  height: 18,
-                ),
-
-                Container(
-                  width: 86,
-                  height: 86,
-                  alignment:
-                      Alignment.center,
-                  decoration:
-                      const BoxDecoration(
-                    color: _yellowColor,
-                    shape:
-                        BoxShape.circle,
-                  ),
-                  child: Text(
-                    level.emoji,
-                    style:
-                        const TextStyle(
-                      fontSize: 42,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(
-                  height: 16,
-                ),
-
-                Text(
-                  'You\'re now ${level.title}',
-                  textAlign:
-                      TextAlign.center,
-                  style:
-                      const TextStyle(
-                    fontSize: 17,
-                    fontWeight:
-                        FontWeight.w700,
-                    color: _darkColor,
-                  ),
-                ),
-
-                const SizedBox(
-                  height: 6,
-                ),
-
-                const Text(
-                  'Keep making progress to reach the next level.',
-                  textAlign:
-                      TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: _greyText,
-                  ),
-                ),
-
-                const SizedBox(
-                  height: 22,
-                ),
-
-                SizedBox(
-                  width:
-                      double.infinity,
-                  child:
-                      ElevatedButton(
-                    onPressed: () {
-                      Navigator.pop(
-                        context,
-                      );
-                    },
-                    style:
-                        ElevatedButton
-                            .styleFrom(
-                      backgroundColor:
-                          _yellowColor,
-                      foregroundColor:
-                          _darkColor,
-                      elevation: 0,
-                      padding:
-                          const EdgeInsets
-                              .symmetric(
-                        vertical: 15,
-                      ),
-                    ),
-                    child: const Text(
-                      'Awesome!',
-                      style: TextStyle(
-                        fontWeight:
-                            FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+      return _LevelUpDialog(
+        level: level,
       );
     },
   );
+}
+
+class _LevelUpDialog extends StatefulWidget {
+  final JimmyLevel level;
+
+  const _LevelUpDialog({
+    required this.level,
+  });
+
+  @override
+  State<_LevelUpDialog> createState() =>
+      _LevelUpDialogState();
+}
+
+class _LevelUpDialogState extends State<_LevelUpDialog>
+    with SingleTickerProviderStateMixin {
+  // Drives the falling confetti (plays once).
+  late final AnimationController _confetti =
+      AnimationController(
+    vsync: this,
+    duration: const Duration(
+      milliseconds: 2600,
+    ),
+  )..forward();
+
+  @override
+  void dispose() {
+    _confetti.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(
+    BuildContext context,
+  ) {
+    final JimmyLevel level =
+        widget.level;
+
+    // jimmyLevels is ordered by level (1..10), so the next
+    // level sits at index "level".
+    final JimmyLevel? next =
+        level.level < jimmyLevels.length
+            ? jimmyLevels[level.level]
+            : null;
+
+    return Dialog(
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.white,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(
+          24,
+        ),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          maxWidth: 360,
+        ),
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(
+                28,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'LEVEL UP!',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 2,
+                      color: _greyText,
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 18,
+                  ),
+
+                  // Emoji pops in with a bounce.
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(
+                      begin: 0,
+                      end: 1,
+                    ),
+                    duration: const Duration(
+                      milliseconds: 900,
+                    ),
+                    curve: Curves.elasticOut,
+                    builder: (context, scale, child) {
+                      return Transform.scale(
+                        scale: scale,
+                        child: child,
+                      );
+                    },
+                    child: Container(
+                      width: 104,
+                      height: 104,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: _yellowColor,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: _yellowColor.withValues(
+                              alpha: 0.55,
+                            ),
+                            blurRadius: 28,
+                            spreadRadius: 4,
+                          ),
+                        ],
+                      ),
+                      child: Text(
+                        level.emoji,
+                        style: const TextStyle(
+                          fontSize: 52,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 20,
+                  ),
+
+                  Text(
+                    'Level ${level.level}',
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: _greyText,
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 2,
+                  ),
+
+                  Text(
+                    level.name,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w800,
+                      color: _darkColor,
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 16,
+                  ),
+
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _softYellow,
+                      borderRadius: BorderRadius.circular(
+                        14,
+                      ),
+                    ),
+                    child: Text(
+                      next == null
+                          ? 'You reached the highest level. You are the Queen Bee! 👑'
+                          : 'Next: ${next.emoji} ${next.name} at ${next.minPoints} points',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: _darkColor,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 22,
+                  ),
+
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.pop(
+                          context,
+                        );
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _yellowColor,
+                        foregroundColor: _darkColor,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            14,
+                          ),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 15,
+                        ),
+                      ),
+                      child: const Text(
+                        'Awesome!',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Confetti on top (does not block taps).
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(
+                  painter: _ConfettiPainter(
+                    progress: _confetti,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// =========================================================
+// CONFETTI
+// =========================================================
+//
+// Falling paper pieces drawn with CustomPainter, so no
+// extra package is needed. A fixed seed gives the same
+// pieces every time.
+// =========================================================
+
+class _ConfettiPiece {
+  final double x;
+  final double delay;
+  final double speed;
+  final double size;
+  final double spin;
+  final double drift;
+  final Color color;
+
+  const _ConfettiPiece({
+    required this.x,
+    required this.delay,
+    required this.speed,
+    required this.size,
+    required this.spin,
+    required this.drift,
+    required this.color,
+  });
+}
+
+final List<_ConfettiPiece> _confettiPieces =
+    _makeConfetti();
+
+List<_ConfettiPiece> _makeConfetti() {
+  final math.Random random =
+      math.Random(7);
+
+  const List<Color> colors = [
+    _yellowColor,
+    Color(0xFFF0997B),
+    Color(0xFF7BC8F0),
+    Color(0xFF9BD67B),
+    Color(0xFFC59BF0),
+    _darkColor,
+  ];
+
+  return List.generate(
+    46,
+    (i) {
+      return _ConfettiPiece(
+        x: random.nextDouble(),
+        delay: random.nextDouble() * 0.35,
+        speed: 0.7 + random.nextDouble() * 0.6,
+        size: 5 + random.nextDouble() * 5,
+        spin: (random.nextDouble() - 0.5) * 12,
+        drift: (random.nextDouble() - 0.5) * 50,
+        color: colors[i % colors.length],
+      );
+    },
+  );
+}
+
+class _ConfettiPainter extends CustomPainter {
+  final Animation<double> progress;
+
+  _ConfettiPainter({
+    required this.progress,
+  }) : super(
+          repaint: progress,
+        );
+
+  @override
+  void paint(
+    Canvas canvas,
+    Size size,
+  ) {
+    final double t =
+        progress.value;
+
+    if (t >= 1) {
+      return;
+    }
+
+    final Paint paint =
+        Paint();
+
+    for (final _ConfettiPiece piece in _confettiPieces) {
+      final double local =
+          ((t - piece.delay) / (1 - piece.delay))
+              .clamp(0.0, 1.0);
+
+      if (local <= 0) {
+        continue;
+      }
+
+      final double y =
+          -20 + local * piece.speed * (size.height + 40);
+
+      final double x =
+          piece.x * size.width +
+              math.sin(local * math.pi * 2) * piece.drift * 0.4;
+
+      // Fade out near the end.
+      final double opacity =
+          local > 0.75
+              ? (1 - local) / 0.25
+              : 1;
+
+      paint.color = piece.color.withValues(
+        alpha: opacity.clamp(0.0, 1.0),
+      );
+
+      canvas.save();
+      canvas.translate(
+        x,
+        y,
+      );
+      canvas.rotate(
+        local * piece.spin,
+      );
+      canvas.drawRect(
+        Rect.fromCenter(
+          center: Offset.zero,
+          width: piece.size,
+          height: piece.size * 0.55,
+        ),
+        paint,
+      );
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(
+    covariant _ConfettiPainter oldDelegate,
+  ) {
+    return false;
+  }
 }

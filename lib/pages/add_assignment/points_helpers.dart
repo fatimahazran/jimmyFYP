@@ -124,14 +124,28 @@ extension _AddAssignmentPoints on _AddAssignmentPageState {
     }
   }
 
-  /// Shows "Level up!" if these points move the user
-  /// to a higher level.
-  Future<void> _showLevelUpIfNeeded({
+  /// After saving: shows the points reward pop-up, then
+  /// "Level up!" if these points move the user to a
+  /// higher level.
+  Future<void> _showRewardsAndLevelUp({
     required int pointsBefore,
-    required int pointsAdded,
+    required PointsResult result,
   }) async {
+    final int pointsAdded =
+        result.total;
+
     if (pointsAdded <= 0 ||
         !mounted) {
+      return;
+    }
+
+    await showPointsRewardDialog(
+      context,
+      rewards: result.rewards,
+      pointsBefore: pointsBefore,
+    );
+
+    if (!mounted) {
       return;
     }
 
