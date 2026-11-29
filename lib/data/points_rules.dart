@@ -25,6 +25,13 @@
 //     the current deadline (extending a deadline does not
 //     give a bigger bonus).
 //   - Deleting an assignment removes its pointsEarned.
+//   - Time bonus only if the assignment is completed on a
+//     LATER day than it was created (no instant
+//     create-and-complete bonus).
+//   - Only the first 2 new assignments each day get the
+//     create points (maxCreateRewardsPerDay).
+//   - Changing the progress needs a reflection of at least
+//     20 characters (minReflectionLength).
 // =========================================================
 
 class ProgressLevel {
@@ -50,6 +57,12 @@ class PointRules {
 
   static const int onDeadlineBonus = 15;
 
+  /// New assignments per day that still get the create points.
+  static const int maxCreateRewardsPerDay = 2;
+
+  /// Minimum reflection length. A reflection is required
+  /// whenever the progress changes.
+  static const int minReflectionLength = 20;
   /// Levels below 100%. Must be sorted from lowest to highest.
   static const List<ProgressLevel> levels = [
     ProgressLevel(
@@ -135,11 +148,21 @@ class PointsResult {
   /// deadline (no bonus). Used to show a friendly note.
   final bool completedLate;
 
+  /// True if this save completes the assignment on the same
+  /// day it was created, so no time bonus is given.
+  final bool bonusTooSoon;
+
+  /// True if this is a new assignment but today's create
+  /// rewards are already used up.
+  final bool createLimitReached;
+
   const PointsResult({
     required this.rewards,
     required this.rewardedLevels,
     required this.completionRewarded,
     required this.completedLate,
+    this.bonusTooSoon = false,
+    this.createLimitReached = false,
   });
 
   int get total {
@@ -239,7 +262,28 @@ PointsResult calculatePointRewards({
   DateTime? deadline,
   DateTime? originalDeadline,
   DateTime? now,
+  /// When the assignment was created. null = older
+  /// assignment without createdAt (bonus still allowed).
+  DateTime? createdAt,
+  /// false when today's create rewards are used up.
+  bool createRewardAllowed = true,
 }) {
+  final DateTime today =
+      _dateOnly(
+    now ?? DateTime.now(),
+  );
+
+  // A new assignment is always created today.
+  final DateTime? createdDay =
+      isNewAssignment
+          ? today
+          : createdAt == null
+              ? null
+              : _dateOnly(createdAt);
+
+  bool bonusTooSoon = false;
+  bool createLimitReached = false;
+
   final List<PointReward> rewards = [];
 
   final List<int> rewardedLevels =
@@ -253,7 +297,10 @@ PointsResult calculatePointRewards({
   bool completedLate = false;
 
   // 1. Create assignment
-  if (isNewAssignment) {
+  if (isNewAssignment &&
+      !createRewardAllowed) {
+    createLimitReached = true;
+  } else if (isNewAssignment) {
     rewards.add(
       const PointReward(
         type: 'create',
@@ -307,17 +354,23 @@ PointsResult calculatePointRewards({
     );
 
     if (bonusDate != null) {
-      final DateTime today =
-          _dateOnly(
-        now ?? DateTime.now(),
-      );
-
       final DateTime due =
           _dateOnly(
         bonusDate,
       );
 
-      if (today.isBefore(due)) {
+      // Created today = no time bonus (stops instant
+      // create-and-complete). Older assignments without
+      // createdAt are still allowed.
+      final bool createdToday =
+          createdDay != null &&
+              !createdDay.isBefore(today);
+
+      if (today.isAfter(due)) {
+        completedLate = true;
+      } else if (createdToday) {
+        bonusTooSoon = true;
+      } else if (today.isBefore(due)) {
         rewards.add(
           const PointReward(
             type: 'early_bonus',
@@ -326,7 +379,8 @@ PointsResult calculatePointRewards({
             points: PointRules.earlyBonus,
           ),
         );
-      } else if (today.isAtSameMomentAs(due)) {
+      } else {
+        // Same day as the deadline.
         rewards.add(
           const PointReward(
             type: 'on_deadline_bonus',
@@ -335,8 +389,6 @@ PointsResult calculatePointRewards({
             points: PointRules.onDeadlineBonus,
           ),
         );
-      } else {
-        completedLate = true;
       }
     }
   }
@@ -348,5 +400,7 @@ PointsResult calculatePointRewards({
     rewardedLevels: rewardedLevels,
     completionRewarded: completionRewarded,
     completedLate: completedLate,
+    bonusTooSoon: bonusTooSoon,
+    createLimitReached: createLimitReached,
   );
 }

@@ -81,6 +81,14 @@ class _AddAssignmentPageState extends State<AddAssignmentPage> {
 
   DateTime? _originalDeadline;
 
+  // When the assignment was created (edit mode). Used for
+  // the "no time bonus on the same day" rule.
+  DateTime? _createdAt;
+
+  // New assignments only: false when today's create rewards
+  // (PointRules.maxCreateRewardsPerDay) are used up.
+  bool _createRewardAllowed = true;
+
   // =========================================================
   // COLORS
   // =========================================================
@@ -176,6 +184,14 @@ class _AddAssignmentPageState extends State<AddAssignmentPage> {
             _deadline;
       }
 
+      final dynamic createdAt =
+          data['createdAt'];
+
+      if (createdAt is Timestamp) {
+        _createdAt =
+            createdAt.toDate();
+      }
+
       // =====================================================
       // NEW UPDATE MUST START EMPTY
       // =====================================================
@@ -183,6 +199,31 @@ class _AddAssignmentPageState extends State<AddAssignmentPage> {
       _reflectionController.clear();
       _evidenceLinkController.clear();
     }
+
+    if (!widget.isEditMode) {
+      _loadCreateRewardAllowed();
+    }
+  }
+
+  /// Reflection is required only when the progress changes
+  /// (new assignments start from 0%). Editing only the name,
+  /// deadline or other details does not need a reflection.
+  bool get _reflectionRequired =>
+      _progress.round() !=
+      _originalProgress.round();
+
+  /// Checks today's create rewards, so the live preview
+  /// shows the right points for a new assignment.
+  Future<void> _loadCreateRewardAllowed() async {
+    final bool allowed =
+        await _isCreateRewardAllowedToday();
+
+    if (!mounted) return;
+
+    setState(() {
+      _createRewardAllowed =
+          allowed;
+    });
   }
 
   @override
@@ -413,14 +454,23 @@ class _AddAssignmentPageState extends State<AddAssignmentPage> {
       return;
     }
 
-    if (_progress >= 100 &&
+    if (_reflectionRequired &&
         reflection.isEmpty) {
       _showMessage(
-        'Please write a reflection before completing this assignment.',
+        'You changed the progress. Please write a reflection about what you did.',
       );
       return;
     }
 
+    if (_reflectionRequired &&
+        reflection.length <
+            PointRules.minReflectionLength) {
+      _showMessage(
+        'Your reflection is too short. Please write at least '
+        '${PointRules.minReflectionLength} characters about what you did.',
+      );
+      return;
+    }
     final User? currentUser =
         FirebaseAuth.instance.currentUser;
 
@@ -553,6 +603,13 @@ class _AddAssignmentPageState extends State<AddAssignmentPage> {
               _deadline,
           originalDeadline:
               originalDeadline,
+          createdAt:
+              latestData['createdAt']
+                      is Timestamp
+                  ? (latestData['createdAt']
+                          as Timestamp)
+                      .toDate()
+                  : null,
         );
 
         _setSavingStatus(
@@ -779,6 +836,11 @@ class _AddAssignmentPageState extends State<AddAssignmentPage> {
 
       // POINTS for a new assignment
       // (create + any levels reached already).
+      // The daily create limit is checked again here, so it
+      // is always up to date when saving.
+      final bool createRewardAllowed =
+          await _isCreateRewardAllowedToday();
+
       final PointsResult pointsResult =
           calculatePointRewards(
         progress:
@@ -793,6 +855,8 @@ class _AddAssignmentPageState extends State<AddAssignmentPage> {
             _deadline,
         originalDeadline:
             _deadline,
+        createRewardAllowed:
+            createRewardAllowed,
       );
 
       final Map<String, dynamic>

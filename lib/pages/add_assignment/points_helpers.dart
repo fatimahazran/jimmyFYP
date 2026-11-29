@@ -21,7 +21,79 @@ extension _AddAssignmentPoints on _AddAssignmentPageState {
           _deadline,
       originalDeadline:
           _originalDeadline,
+      createdAt:
+          _createdAt,
+      createRewardAllowed:
+          _createRewardAllowed,
     );
+  }
+
+  /// True if the user has received fewer than
+  /// PointRules.maxCreateRewardsPerDay create rewards today.
+  /// Reads users/{uid}/pointHistory (same query as the
+  /// Dashboard's "+X today"), so no new Firestore index is
+  /// needed.
+  Future<bool> _isCreateRewardAllowedToday() async {
+    final User? user =
+        FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      return true;
+    }
+
+    final DateTime now =
+        DateTime.now();
+
+    final DateTime startOfToday =
+        DateTime(
+      now.year,
+      now.month,
+      now.day,
+    );
+
+    try {
+      final QuerySnapshot<
+              Map<String, dynamic>>
+          snapshot =
+          await FirebaseFirestore.instance
+              .collection(
+                'users',
+              )
+              .doc(
+                user.uid,
+              )
+              .collection(
+                'pointHistory',
+              )
+              .where(
+                'createdAt',
+                isGreaterThanOrEqualTo:
+                    Timestamp.fromDate(
+                  startOfToday,
+                ),
+              )
+              .get();
+
+      int createsToday = 0;
+
+      for (final record
+          in snapshot.docs) {
+        if (record.data()['type'] ==
+            'create') {
+          createsToday++;
+        }
+      }
+
+      return createsToday <
+          PointRules.maxCreateRewardsPerDay;
+    } catch (error) {
+      debugPrint(
+        'Error checking create rewards: $error',
+      );
+
+      // Do not block saving if the check fails.
+      return true;
+    }
   }
 
   /// Current total points of the user (for "Level up!").

@@ -9,7 +9,7 @@ extension _AddAssignmentReflection on _AddAssignmentPageState {
 
   Widget _buildReflectionSection() {
     final bool isRequired =
-        _progress >= 100;
+        _reflectionRequired;
 
     return Column(
       crossAxisAlignment:
@@ -54,7 +54,7 @@ extension _AddAssignmentReflection on _AddAssignmentPageState {
               ),
               child: Text(
                 isRequired
-                    ? 'Required at 100%'
+                    ? 'Required: progress changed'
                     : 'Optional',
                 style: TextStyle(
                   fontSize: 11,
@@ -99,6 +99,9 @@ extension _AddAssignmentReflection on _AddAssignmentPageState {
             hintText:
                 'Example: Finished the introduction. Next I will start the methodology.',
 
+            helperText: isRequired
+                ? 'At least ${PointRules.minReflectionLength} characters'
+                : null,
             hintStyle:
                 const TextStyle(
               color:

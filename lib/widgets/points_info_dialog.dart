@@ -238,7 +238,7 @@ Future<void> showPointsInfoDialog(
                   title:
                       'Create an assignment',
                   subtitle:
-                      'Once per assignment',
+                      'First ${PointRules.maxCreateRewardsPerDay} new assignments each day',
                   points:
                       PointRules
                           .createAssignment,
@@ -352,6 +352,16 @@ Future<void> showPointsInfoDialog(
 
                       _bullet(
                         'Deleting an assignment removes the points it earned.',
+                      ),
+
+                      _bullet(
+                        'No time bonus if you complete an assignment on the '
+                        'same day you added it. Add it early, finish it later!',
+                      ),
+
+                      _bullet(
+                        'Every time you change the progress, write a reflection of at least '
+                        '${PointRules.minReflectionLength} characters about what you did.',
                       ),
                     ],
                   ),

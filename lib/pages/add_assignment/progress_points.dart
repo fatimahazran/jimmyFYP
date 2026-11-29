@@ -367,6 +367,40 @@ extension _AddAssignmentProgress on _AddAssignmentPageState {
             ),
           ],
 
+          if (preview.bonusTooSoon) ...[
+            const SizedBox(
+              height: 10,
+            ),
+
+            const Text(
+              '📅 No time bonus when an assignment is completed on the '
+              'same day it was added. Add assignments early and finish '
+              'them on a later day to earn the bonus.',
+              style:
+                  TextStyle(
+                fontSize: 12,
+                color: _AddAssignmentPageState.greyText,
+              ),
+            ),
+          ],
+
+          if (preview.createLimitReached) ...[
+            const SizedBox(
+              height: 10,
+            ),
+
+            const Text(
+              '📝 You already got create points for '
+              '${PointRules.maxCreateRewardsPerDay} new assignments today. '
+              'This one still earns progress and completion points.',
+              style:
+                  TextStyle(
+                fontSize: 12,
+                color: _AddAssignmentPageState.greyText,
+              ),
+            ),
+          ],
+
           if (nextHint != null) ...[
             const SizedBox(
               height: 10,
