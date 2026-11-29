@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "54163923524",
+    "project_id": "jimmy-fyp",
+    "storage_bucket": "jimmy-fyp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:54163923524:android:34b412f6ca8ff9720e9211",
+        "android_client_info": {
+          "package_name": "com.example.jimmy"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDaIBosSnECLyXWVO47CMXhzz_iCRzIGzY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
