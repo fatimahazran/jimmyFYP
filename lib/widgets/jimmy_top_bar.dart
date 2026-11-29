@@ -67,9 +67,6 @@ class _JimmyTopBarState
   static const Color greyText =
       Color(0xFF667085);
 
-  static const Color yellowColor =
-      Color.fromARGB(255, 255, 219, 56);
-
   static const Color softYellow =
       Color.fromARGB(255, 255, 244, 197);
 
