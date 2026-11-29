@@ -1,0 +1,236 @@
+rules_version = '2';
+
+// =========================================================
+// JIMMY FIRESTORE SECURITY RULES
+// =========================================================
+// Copy of the rules used in Firebase Console
+// (Firestore Database -> Rules). Keep both the same.
+//
+// Points safety (matches lib/data/points_rules.dart):
+//   - One save can add at most 135 points
+//     (PointRules.maxPerAssignment = 5 + 50 + 50 + 30).
+//   - One pointHistory record is at most +50 points
+//     (the biggest single reward = completion).
+//   - A new user profile cannot start with points.
+// =========================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Highest points one assignment save can give.
+    // Must match PointRules.maxPerAssignment.
+    function maxPointsPerSave() {
+      return 135;
+    }
+
+    // Biggest single reward in pointHistory (completion).
+    function maxSingleReward() {
+      return 50;
+    }
+
+    // =========================================
+    // USERS
+    // =========================================
+
+    match /users/{userId} {
+
+      // A new profile cannot start with free points.
+      // (Up to one save of points is allowed, in case the
+      // profile is first created by a points write.)
+      allow create: if signedIn()
+                    && request.auth.uid == userId
+                    && request.resource.data.get('points', 0) is int
+                    && request.resource.data.get('points', 0) <= maxPointsPerSave();
+
+      allow read: if signedIn()
+                  && request.auth.uid == userId;
+
+      // Points can go DOWN freely (deleting an assignment),
+      // but can only go UP by one assignment save at a time.
+      allow update: if signedIn()
+                    && request.auth.uid == userId
+                    && request.resource.data.get('points', 0) is int
+                    && request.resource.data.get('points', 0)
+                         - resource.data.get('points', 0)
+                         <= maxPointsPerSave();
+
+      allow delete: if signedIn()
+                    && request.auth.uid == userId;
+
+      // =======================================
+      // POINT HISTORY
+      // users/{userId}/pointHistory/{historyId}
+      // =======================================
+
+      match /pointHistory/{historyId} {
+
+        // Only the owner can read their point history.
+        allow read: if signedIn()
+                    && request.auth.uid == userId;
+
+        // Only the owner can add a record.
+        // Positive records are at most one reward (+50).
+        // Negative records (assignment deleted) are allowed.
+        allow create: if signedIn()
+                      && request.auth.uid == userId
+                      && request.resource.data.userId == request.auth.uid
+                      && request.resource.data.points is int
+                      && request.resource.data.points <= maxSingleReward();
+
+        // Records can never be edited or deleted.
+        allow update, delete: if false;
+      }
+
+      // =======================================
+      // JOURNAL / DAILY CHECK-IN
+      // users/{userId}/journal/{yyyy-mm-dd}
+      // =======================================
+
+      match /journal/{entryId} {
+
+        // PRIVATE: only the owner can read and write
+        // their own journal. Nobody else can see it.
+        allow read, create, update, delete: if signedIn()
+                                             && request.auth.uid == userId;
+      }
+    }
+
+    // =========================================
+    // LEADERBOARD
+    // leaderboard/{userId}
+    // =========================================
+
+    match /leaderboard/{userId} {
+
+      // Students can only load the TOP 15
+      // (query must use limit 15 or less).
+      allow list: if signedIn()
+                  && request.query.limit <= 15;
+
+      // A student can read their own entry.
+      allow get: if signedIn()
+                 && request.auth.uid == userId;
+
+      // A student can only write their OWN entry:
+      // - only these fields are allowed
+      // - points must match the points in users/{userId}
+      // - shared message is max 120 characters
+      // - title is max 40 characters (Achievement Library)
+      // - showcase is max 3 achievements (Achievement Library)
+      allow create, update: if signedIn()
+                            && request.auth.uid == userId
+                            && request.resource.data.keys().hasOnly([
+                                 'firstName', 'username', 'avatarId',
+                                 'points', 'level', 'completedAssignments',
+                                 'currentStreak', 'sharedMessage',
+                                 'sharedAt', 'updatedAt',
+                                 'title', 'showcase'
+                               ])
+                            && request.resource.data.points is int
+                            && request.resource.data.points ==
+                                 get(/databases/$(database)/documents/users/$(userId)).data.get('points', 0)
+                            && (!('sharedMessage' in request.resource.data)
+                                || (request.resource.data.sharedMessage is string
+                                    && request.resource.data.sharedMessage.size() <= 120))
+                            && (!('title' in request.resource.data)
+                                || (request.resource.data.title is string
+                                    && request.resource.data.title.size() <= 40))
+                            && (!('showcase' in request.resource.data)
+                                || (request.resource.data.showcase is list
+                                    && request.resource.data.showcase.size() <= 3));
+
+      allow delete: if signedIn()
+                    && request.auth.uid == userId;
+    }
+
+    // =========================================
+    // USERNAMES
+    // =========================================
+
+    match /usernames/{username} {
+
+      // Needed before login.
+      allow get: if true;
+
+      // Prevent reading the whole collection.
+      allow list: if false;
+
+      allow create: if signedIn()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.email == request.auth.token.email;
+
+      allow update: if false;
+
+      allow delete: if false;
+    }
+
+    // =========================================
+    // ASSIGNMENTS
+    // =========================================
+
+    match /assignments/{assignmentId} {
+
+      // CREATE ASSIGNMENT
+      allow create: if signedIn()
+                    && request.resource.data.userId == request.auth.uid;
+
+      // READ OWN ASSIGNMENTS
+      allow read: if signedIn()
+                  && resource.data.userId == request.auth.uid;
+
+      // UPDATE OWN ASSIGNMENTS
+      allow update: if signedIn()
+                    && resource.data.userId == request.auth.uid
+                    && request.resource.data.userId == request.auth.uid;
+
+      // DELETE OWN ASSIGNMENTS
+      allow delete: if signedIn()
+                    && resource.data.userId == request.auth.uid;
+
+      // =======================================
+      // PROGRESS HISTORY
+      // =======================================
+
+      match /updates/{updateId} {
+
+        // IMPORTANT:
+        // getAfter() is used because the assignment
+        // and first progress-history record are created
+        // together in the same batch.
+        allow create: if signedIn()
+                      && request.resource.data.userId == request.auth.uid
+                      && getAfter(
+                        /databases/$(database)/documents/assignments/$(assignmentId)
+                      ).data.userId == request.auth.uid;
+
+        // READ HISTORY
+        allow read: if signedIn()
+                    && get(
+                      /databases/$(database)/documents/assignments/$(assignmentId)
+                    ).data.userId == request.auth.uid;
+
+        // DELETE HISTORY
+        allow delete: if signedIn()
+                      && get(
+                        /databases/$(database)/documents/assignments/$(assignmentId)
+                      ).data.userId == request.auth.uid;
+
+        // History should not be edited after creation.
+        allow update: if false;
+      }
+    }
+
+    // =========================================
+    // BLOCK EVERYTHING ELSE
+    // =========================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+  
