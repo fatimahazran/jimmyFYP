@@ -82,10 +82,61 @@ class AchievementBadge extends StatelessWidget {
     this.size = 56,
   });
 
+  /// Black and white, for badges that are still locked.
+  static const ColorFilter _greyscale =
+      ColorFilter.matrix(
+    <double>[
+      0.2126, 0.7152, 0.0722, 0, 0,
+      0.2126, 0.7152, 0.0722, 0, 0,
+      0.2126, 0.7152, 0.0722, 0, 0,
+      0, 0, 0, 1, 0,
+    ],
+  );
+
   @override
   Widget build(
     BuildContext context,
   ) {
+    final bool hidden =
+        achievement.secret && !unlocked;
+
+    // Badge artwork (assets/images/badges/<id>.png).
+    // Hidden + locked -> the "?" lock badge.
+    Widget image = Image.asset(
+      hidden
+          ? hiddenAchievementImage
+          : achievementImage(
+              achievement,
+            ),
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.medium,
+      // No picture yet -> emoji in a hexagon.
+      errorBuilder: (context, error, stack) {
+        return _emojiBadge();
+      },
+    );
+
+    if (!unlocked && !hidden) {
+      image = Opacity(
+        opacity: 0.55,
+        child: ColorFiltered(
+          colorFilter: _greyscale,
+          child: image,
+        ),
+      );
+    }
+
+    return SizedBox(
+      width: size,
+      height: size,
+      child: image,
+    );
+  }
+
+  /// Old emoji badge (used if a picture is missing).
+  Widget _emojiBadge() {
     final RarityInfo rarity =
         rarityInfo(
       achievement.rarity,
@@ -98,7 +149,8 @@ class AchievementBadge extends StatelessWidget {
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: ShapeDecoration(gradient: unlocked
+      decoration: ShapeDecoration(
+        gradient: unlocked
             ? LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -107,24 +159,19 @@ class AchievementBadge extends StatelessWidget {
                   Colors.white,
                 ],
               )
-            : null, color: unlocked
+            : null,
+        color: unlocked
             ? null
-            : const Color(0xFFF1F0EC), shadows: unlocked
-            ? [
-                BoxShadow(
-                  color: rarity.color.withValues(
-                    alpha: 0.25,
-                  ),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ]
-            : null, shape: HexagonBorder(side: BorderSide(
-          color: unlocked
-              ? rarity.color
-              : const Color(0xFFD9D6CC),
-          width: size > 70 ? 4 : 3,
-        )),),
+            : const Color(0xFFF1F0EC),
+        shape: HexagonBorder(
+          side: BorderSide(
+            color: unlocked
+                ? rarity.color
+                : const Color(0xFFD9D6CC),
+            width: size > 70 ? 4 : 3,
+          ),
+        ),
+      ),
       child: hidden
           ? Icon(
               Icons.question_mark_rounded,
@@ -140,6 +187,110 @@ class AchievementBadge extends StatelessWidget {
                 ),
               ),
             ),
+    );
+  }
+}
+
+// =========================================================
+// HOW TO UNLOCK (shown on every badge)
+// =========================================================
+//
+// Tells the student exactly what to do. Hidden badges keep
+// their name and picture secret, but the task is still shown.
+// =========================================================
+
+class HowToUnlockBox extends StatelessWidget {
+  final Achievement achievement;
+
+  final bool unlocked;
+
+  /// Smaller text for the library tiles.
+  final bool compact;
+
+  const HowToUnlockBox({
+    super.key,
+    required this.achievement,
+    required this.unlocked,
+    this.compact = false,
+  });
+
+  @override
+  Widget build(
+    BuildContext context,
+  ) {
+    final bool hidden =
+        achievement.secret && !unlocked;
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(
+        compact ? 10 : 14,
+      ),
+      decoration: BoxDecoration(
+        color: unlocked
+            ? const Color(0xFFE6F2E9)
+            : const Color(0xFFFFFBEC),
+        borderRadius: BorderRadius.circular(
+          compact ? 12 : 14,
+        ),
+        border: Border.all(
+          color: unlocked
+              ? const Color(0xFFB9D9C2)
+              : const Color(0xFFEDE3C8),
+          width: 1.5,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            unlocked
+                ? '✅ HOW YOU UNLOCKED IT'
+                : '🎯 HOW TO UNLOCK',
+            style: TextStyle(
+              fontSize: compact ? 9.5 : 10.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.8,
+              color: unlocked
+                  ? const Color(0xFF3F7A52)
+                  : const Color(0xFFC98B1C),
+            ),
+          ),
+
+          const SizedBox(
+            height: 4,
+          ),
+
+          Text(
+            achievement.description,
+            maxLines: compact ? 5 : null,
+            overflow: compact ? TextOverflow.ellipsis : null,
+            style: TextStyle(
+              fontSize: compact ? 12 : 13.5,
+              fontWeight: FontWeight.w600,
+              color: _darkColor,
+              height: 1.35,
+            ),
+          ),
+
+          if (hidden &&
+              achievement.secretHint.isNotEmpty) ...[
+            const SizedBox(
+              height: 4,
+            ),
+            Text(
+              '🔮 ${achievement.secretHint}',
+              maxLines: compact ? 2 : null,
+              overflow: compact ? TextOverflow.ellipsis : null,
+              style: TextStyle(
+                fontSize: compact ? 11 : 12,
+                fontStyle: FontStyle.italic,
+                color: _greyText,
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -276,24 +427,30 @@ class AchievementShareCard extends StatelessWidget {
                 // ---------- Brand + rarity ----------
                 Row(
                   children: [
-                    const HexBadge(
-                      size: 28,
-                      color: _yellowColor,
-                      child: Text(
-                        '🐝',
-                        style: TextStyle(
-                          fontSize: 14,
-                        ),
+                    // Jimmy logo
+                    Container(
+                      width: 40,
+                      height: 40,
+                      padding: const EdgeInsets.all(
+                        4,
+                      ),
+                      decoration: const ShapeDecoration(
+                        color: _yellowColor,
+                        shape: HexagonBorder(),
+                      ),
+                      child: Image.asset(
+                        'assets/images/bee.png',
+                        fit: BoxFit.contain,
                       ),
                     ),
                     const SizedBox(
-                      width: 8,
+                      width: 10,
                     ),
                     Text(
                       'Jimmy',
                       style: GoogleFonts.fredoka(
                         color: _yellowColor,
-                        fontSize: 18,
+                        fontSize: 22,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -326,7 +483,7 @@ class AchievementShareCard extends StatelessWidget {
                 AchievementBadge(
                   achievement: achievement,
                   unlocked: true,
-                  size: 104,
+                  size: 160,
                 ),
 
                 const SizedBox(
@@ -612,16 +769,25 @@ class _AchievementDetailDialogState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (unlocked)
+              if (unlocked) ...[
                 AchievementShareCard(
                   achievement: _achievement,
                   unlockedAt: progress.unlockedAt,
-                )
-              else ...[
+                ),
+
+                const SizedBox(
+                  height: 12,
+                ),
+
+                HowToUnlockBox(
+                  achievement: _achievement,
+                  unlocked: true,
+                ),
+              ] else ...[
                 AchievementBadge(
                   achievement: _achievement,
                   unlocked: false,
-                  size: 92,
+                  size: 130,
                 ),
 
                 const SizedBox(
@@ -630,7 +796,7 @@ class _AchievementDetailDialogState
 
                 Text(
                   hidden
-                      ? 'Hidden achievement'
+                      ? '??? Secret badge'
                       : _achievement.name,
                   textAlign: TextAlign.center,
                   style: GoogleFonts.fredoka(fontSize: 24, fontWeight: FontWeight.w700, color: _darkColor),
@@ -648,17 +814,9 @@ class _AchievementDetailDialogState
                   height: 10,
                 ),
 
-                Text(
-                  hidden
-                      ? _achievement.secretHint
-                      : _achievement.description,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: _greyText,
-                    fontStyle: hidden
-                        ? FontStyle.italic
-                        : FontStyle.normal,
-                  ),
+                HowToUnlockBox(
+                  achievement: _achievement,
+                  unlocked: false,
                 ),
 
                 if (!hidden) ...[
@@ -948,7 +1106,7 @@ List<_SharePlatform> _platforms() {
           '&body=${Uri.encodeComponent(text)}',
     ),
     const _SharePlatform(
-      name: 'Copy text',
+      name: 'Copy + image',
       icon: Icons.copy_rounded,
       color: Color(0xFF667085),
       link: null,
@@ -1038,8 +1196,8 @@ Future<void> showShareAchievementDialog(
         dialogContext,
       );
 
-      // Save the card as a PNG image (for Instagram etc.).
-      Future<void> downloadCard() async {
+      // Take a picture of the card (PNG bytes).
+      Future<Uint8List?> captureCard() async {
         try {
           final RenderObject? renderObject =
               cardKey.currentContext
@@ -1047,7 +1205,7 @@ Future<void> showShareAchievementDialog(
 
           if (renderObject
               is! RenderRepaintBoundary) {
-            return;
+            return null;
           }
 
           final ui.Image image =
@@ -1060,32 +1218,25 @@ Future<void> showShareAchievementDialog(
             format: ui.ImageByteFormat.png,
           );
 
-          if (data == null) {
-            return;
-          }
-
-          downloadBytes(
-            data.buffer.asUint8List(),
-            fileName: 'jimmy-${achievement.id}.png',
-          );
-
-          messenger.showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Image downloaded! Post it on Instagram, TikTok or anywhere you like.',
-              ),
-            ),
-          );
-
-          // Count the share (Social achievements).
-          await recordAchievementShare();
-
-          refreshUserStats();
+          return data?.buffer.asUint8List();
         } catch (error) {
           debugPrint(
-            'Unable to download card: $error',
+            'Unable to capture card: $error',
           );
 
+          return null;
+        }
+      }
+
+      final String fileName =
+          'jimmy-${achievement.id}.png';
+
+      // Save the card as a PNG image.
+      Future<void> downloadCard() async {
+        final Uint8List? bytes =
+            await captureCard();
+
+        if (bytes == null) {
           messenger.showSnackBar(
             const SnackBar(
               content: Text(
@@ -1093,7 +1244,90 @@ Future<void> showShareAchievementDialog(
               ),
             ),
           );
+
+          return;
         }
+
+        downloadBytes(
+          bytes,
+          fileName: fileName,
+        );
+
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Image downloaded! Post it on Instagram, TikTok or anywhere you like.',
+            ),
+          ),
+        );
+
+        // Count the share (Social achievements).
+        await recordAchievementShare();
+
+        refreshUserStats();
+      }
+
+      // Badge picture + caption together.
+      // Phone: opens the share sheet (WhatsApp, Instagram...).
+      // Laptop: downloads the picture and copies the caption.
+      Future<void> shareImageAndCaption() async {
+        final Uint8List? bytes =
+            await captureCard();
+
+        if (bytes == null) {
+          messenger.showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Unable to make the image. Try a screenshot instead.',
+              ),
+            ),
+          );
+
+          return;
+        }
+
+        // Some apps (e.g. Instagram) drop the text,
+        // so the caption is also ready to paste.
+        await Clipboard.setData(
+          ClipboardData(
+            text: text,
+          ),
+        );
+
+        final String result =
+            await shareImageWithText(
+          bytes,
+          fileName: fileName,
+          text: text,
+          title: 'I unlocked an achievement on Jimmy!',
+        );
+
+        if (result == 'cancelled') {
+          return;
+        }
+
+        if (result == 'unsupported') {
+          downloadBytes(
+            bytes,
+            fileName: fileName,
+          );
+
+          messenger.showSnackBar(
+            const SnackBar(
+              duration: Duration(
+                seconds: 6,
+              ),
+              content: Text(
+                'Image downloaded and caption copied! Open your app, attach the image and paste the caption.',
+              ),
+            ),
+          );
+        }
+
+        // Count the share (Social achievements).
+        await recordAchievementShare();
+
+        refreshUserStats();
       }
 
       Future<void> share(
@@ -1103,6 +1337,17 @@ Future<void> showShareAchievementDialog(
             platform.link?.call(text);
 
         if (link == null) {
+          // "Copy text": caption + badge picture.
+          final Uint8List? bytes =
+              await captureCard();
+
+          if (bytes != null) {
+            downloadBytes(
+              bytes,
+              fileName: fileName,
+            );
+          }
+
           await Clipboard.setData(
             ClipboardData(
               text: text,
@@ -1112,11 +1357,13 @@ Future<void> showShareAchievementDialog(
           messenger.showSnackBar(
             const SnackBar(
               content: Text(
-                'Copied! Paste it on Instagram, TikTok or anywhere you like.',
+                'Caption copied and badge image downloaded! Post them together anywhere you like.',
               ),
             ),
           );
         } else {
+          // Open first (browsers block late pop-ups),
+          // caption is already inside the link.
           final bool opened =
               await launchUrl(
             Uri.parse(link),
@@ -1133,6 +1380,29 @@ Future<void> showShareAchievementDialog(
             );
 
             return;
+          }
+
+          // Links can only carry text, so the badge
+          // picture is saved for the student to attach.
+          final Uint8List? bytes =
+              await captureCard();
+
+          if (bytes != null) {
+            downloadBytes(
+              bytes,
+              fileName: fileName,
+            );
+
+            messenger.showSnackBar(
+              SnackBar(
+                duration: const Duration(
+                  seconds: 6,
+                ),
+                content: Text(
+                  'Caption added in ${platform.name}. Badge image downloaded, attach it to your post 📎',
+                ),
+              ),
+            );
           }
         }
 
@@ -1301,12 +1571,12 @@ Future<void> showShareAchievementDialog(
                               child: SizedBox(
                                 width: double.infinity,
                                 child: ElevatedButton.icon(
-                                  onPressed: downloadCard,
+                                  onPressed: shareImageAndCaption,
                                   icon: const Icon(
-                                    Icons.download_rounded,
+                                    Icons.ios_share_rounded,
                                   ),
                                   label: const Text(
-                                    'Download image',
+                                    'Share image + caption',
                                     style: TextStyle(
                                       fontWeight: FontWeight.w800,
                                     ),
@@ -1336,12 +1606,36 @@ Future<void> showShareAchievementDialog(
                               height: 8,
                             ),
 
-                            const Text(
-                              '📸 Post the image on Instagram Stories, TikTok or WhatsApp Status.',
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                color: _greyText,
-                              ),
+                            Row(
+                              children: [
+                                const Expanded(
+                                  child: Text(
+                                    '📸 Your badge picture and caption are shared together. On a laptop, the image is downloaded and the caption copied.',
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      color: _greyText,
+                                      height: 1.35,
+                                    ),
+                                  ),
+                                ),
+                                TextButton.icon(
+                                  onPressed: downloadCard,
+                                  icon: const Icon(
+                                    Icons.download_rounded,
+                                    size: 16,
+                                  ),
+                                  label: const Text(
+                                    'Image only',
+                                  ),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: _darkColor,
+                                    textStyle: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
 
                             const SizedBox(

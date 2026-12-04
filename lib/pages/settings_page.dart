@@ -72,6 +72,9 @@ class _SettingsPageState extends State<SettingsPage> {
 
   String _selectedAvatarId = defaultAvatarId;
 
+  /// "MM-DD" or '' (Birthday Buzz badge).
+  String _birthday = '';
+
   int _weeklyGoal = 4;
 
   String _defaultView = 'List';
@@ -189,6 +192,9 @@ class _SettingsPageState extends State<SettingsPage> {
       setState(() {
         _selectedAvatarId = avatarId;
 
+        _birthday =
+            (data['birthday'] ?? '').toString();
+
         _weeklyGoal =
             weeklyGoal is num
                 ? weeklyGoal.toInt()
@@ -273,6 +279,9 @@ class _SettingsPageState extends State<SettingsPage> {
 
           // Save selected avatar.
           'avatarId': _selectedAvatarId,
+
+          // Optional, month and day only.
+          'birthday': _birthday,
 
           'settings': {
             'weeklyGoal': _weeklyGoal,
@@ -813,6 +822,12 @@ class _SettingsPageState extends State<SettingsPage> {
             icon:
                 Icons.badge_outlined,
           ),
+
+          const SizedBox(
+            height: 18,
+          ),
+
+          _buildBirthdayField(),
 
           const SizedBox(
             height: 18,
@@ -1809,6 +1824,221 @@ class _SettingsPageState extends State<SettingsPage> {
           child,
         ],
       ),
+    );
+  }
+
+  // =========================================================
+  // BIRTHDAY (optional, for the "Birthday Buzz" badge)
+  // =========================================================
+
+  static const List<String> _monthNames = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+
+  /// "03-12" -> "12 March"
+  String _birthdayText() {
+    if (_birthday.length != 5) {
+      return 'Not set';
+    }
+
+    final int? month =
+        int.tryParse(
+      _birthday.substring(0, 2),
+    );
+
+    final int? day =
+        int.tryParse(
+      _birthday.substring(3),
+    );
+
+    if (month == null ||
+        day == null ||
+        month < 1 ||
+        month > 12) {
+      return 'Not set';
+    }
+
+    return '$day ${_monthNames[month - 1]}';
+  }
+
+  Future<void> _pickBirthday() async {
+    final DateTime now =
+        DateTime.now();
+
+    DateTime initial =
+        DateTime(
+      now.year - 20,
+      1,
+      1,
+    );
+
+    if (_birthday.length == 5) {
+      final int? month =
+          int.tryParse(
+        _birthday.substring(0, 2),
+      );
+
+      final int? day =
+          int.tryParse(
+        _birthday.substring(3),
+      );
+
+      if (month != null &&
+          day != null) {
+        initial = DateTime(
+          2004,
+          month,
+          day,
+        );
+      }
+    }
+
+    final DateTime? picked =
+        await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(
+        1950,
+      ),
+      lastDate: now,
+      helpText: 'Your birthday',
+    );
+
+    if (picked == null) {
+      return;
+    }
+
+    setState(() {
+      // Only month and day are saved.
+      _birthday =
+          '${picked.month.toString().padLeft(2, '0')}-'
+          '${picked.day.toString().padLeft(2, '0')}';
+    });
+  }
+
+  Widget _buildBirthdayField() {
+    final bool isSet =
+        _birthday.length == 5;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Birthday (optional)',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            color: darkColor,
+          ),
+        ),
+
+        const SizedBox(
+          height: 8,
+        ),
+
+        Material(
+          color: const Color(
+            0xFFFFFBEC,
+          ),
+          borderRadius: BorderRadius.circular(
+            14,
+          ),
+          child: InkWell(
+            onTap: _pickBirthday,
+            borderRadius: BorderRadius.circular(
+              14,
+            ),
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 13,
+              ),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(
+                  14,
+                ),
+                border: Border.all(
+                  color: jimmyCardBorder,
+                  width: 1.5,
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Text(
+                    '🎂',
+                    style: TextStyle(
+                      fontSize: 18,
+                    ),
+                  ),
+
+                  const SizedBox(
+                    width: 10,
+                  ),
+
+                  Expanded(
+                    child: Text(
+                      _birthdayText(),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: isSet
+                            ? darkColor
+                            : greyText,
+                      ),
+                    ),
+                  ),
+
+                  if (isSet)
+                    IconButton(
+                      tooltip: 'Remove birthday',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () {
+                        setState(() {
+                          _birthday = '';
+                        });
+                      },
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        size: 18,
+                        color: greyText,
+                      ),
+                    )
+                  else
+                    const Icon(
+                      Icons.edit_calendar_outlined,
+                      size: 18,
+                      color: greyText,
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+
+        const SizedBox(
+          height: 6,
+        ),
+
+        const Text(
+          'Only the day and month are saved, and never shown to others. '
+          'Do your Daily check-in on your birthday to unlock a secret badge 🎉',
+          style: TextStyle(
+            fontSize: 12,
+            color: greyText,
+            height: 1.4,
+          ),
+        ),
+      ],
     );
   }
 

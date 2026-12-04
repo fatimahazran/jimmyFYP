@@ -939,6 +939,8 @@ class _AchievementLibraryPageState
                       in items)
                     SizedBox(
                       width: tileWidth,
+                      // Same height for every card
+                      height: 360,
                       child: _buildTile(
                         item,
                         userData,
@@ -1029,7 +1031,7 @@ class _AchievementLibraryPageState
                   AchievementBadge(
                     achievement: achievement,
                     unlocked: item.unlocked,
-                    size: 54,
+                    size: 78,
                   ),
                   const Spacer(),
                   RarityChip(
@@ -1045,8 +1047,10 @@ class _AchievementLibraryPageState
 
               Text(
                 hidden
-                    ? 'Hidden achievement'
+                    ? '??? Secret badge'
                     : achievement.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.fredoka(
                   fontWeight: FontWeight.w700,
                   fontSize: 17,
@@ -1058,18 +1062,11 @@ class _AchievementLibraryPageState
                 height: 3,
               ),
 
-              Text(
-                hidden
-                    ? achievement.secretHint
-                    : achievement.description,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: greyText,
-                  fontStyle: hidden
-                      ? FontStyle.italic
-                      : FontStyle.normal,
+              Expanded(
+                child: HowToUnlockBox(
+                  achievement: achievement,
+                  unlocked: item.unlocked,
+                  compact: true,
                 ),
               ),
 
@@ -1080,6 +1077,8 @@ class _AchievementLibraryPageState
                 ),
                 Text(
                   '🎖️ Title: ${achievement.title}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,

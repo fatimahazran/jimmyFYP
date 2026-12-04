@@ -147,6 +147,85 @@ enum AchievementMetric {
 
   /// Number of OTHER achievements unlocked.
   unlockedCount,
+
+  // ---------- Added with the badge artwork ----------
+
+  /// Completed between 10 PM and 4 AM.
+  nightCompletions,
+
+  /// Completed on the 7th of a month.
+  luckyCompletions,
+
+  /// Completed on the deadline day after 9 PM.
+  lastSecondCompletions,
+
+  /// Most assignments completed on one day.
+  bestDayCompletions,
+
+  /// Most assignments completed in one week (Mon–Sun).
+  bestWeekCompletions,
+
+  /// Longest run of completions in a row that were not late.
+  flawlessRun,
+
+  /// Assignments with a "Planned finish" date.
+  plannedAssignments,
+
+  /// Assignments with an evidence link.
+  evidenceLinks,
+
+  /// Times the student came back after 7+ days away.
+  comebacks,
+
+  /// 1 after tapping the Jimmy logo 10 times.
+  tickledJimmy,
+
+  /// 1 after a Daily check-in on the student's birthday.
+  birthdayCheckin,
+
+  /// Number of hidden achievements unlocked.
+  hiddenUnlocked,
+
+  // ---------- Badge artwork 57-75 ----------
+
+  /// Completed between 5 AM and 9 AM.
+  morningCompletions,
+
+  /// Progress updates saved (or assignments started).
+  progressUpdates,
+
+  /// 1 after using the search bar.
+  usedSearch,
+
+  /// 1 after saving Settings with Deadline reminders on.
+  remindersOn,
+
+  /// Profile parts filled in: name, avatar, birthday.
+  profileParts,
+
+  /// Finished on time without changing the deadline.
+  keptDeadlines,
+
+  /// Assignments with a reflection.
+  reflections,
+
+  /// On-time rate % (after 10 completions).
+  onTimeRate,
+
+  /// All assignments completed (count, else 0).
+  clearedList,
+
+  /// Assignments with extra info.
+  detailedAssignments,
+
+  /// Completed within 24 hours of being added.
+  quickCompletions,
+
+  /// All completed and none late (count, else 0).
+  clearedNoLate,
+
+  /// Most assignments completed in one month.
+  bestMonthCompletions,
 }
 
 // ---------------------------------------------------------
@@ -649,12 +728,409 @@ const List<Achievement> allAchievements = [
     name: 'Completionist',
     description: 'Unlock every other achievement',
     metric: AchievementMetric.unlockedCount,
-    // All achievements except this one (41 - 1).
-    target: 40,
+    // All achievements except this one (75 - 1).
+    target: 74,
     rarity: AchievementRarity.legendary,
     secret: true,
     secretHint: 'Only for the true Jimmy legend...',
     title: 'Jimmy Legend',
+  ),
+
+  // =======================================================
+  // MORE BADGES (added with the badge artwork)
+  // =======================================================
+
+  // ---------------- Getting started ----------------
+  Achievement(
+    id: 'new_sprout',
+    category: 'start',
+    emoji: '🌱',
+    name: 'New Sprout',
+    description: 'Reach Level 2 by collecting 200 points',
+    metric: AchievementMetric.level,
+    target: 2,
+    rarity: AchievementRarity.common,
+  ),
+  Achievement(
+    id: 'bright_idea',
+    category: 'start',
+    emoji: '💡',
+    name: 'Bright Idea',
+    description: 'Add an evidence link (your work) to 3 assignments',
+    metric: AchievementMetric.evidenceLinks,
+    target: 3,
+    rarity: AchievementRarity.common,
+  ),
+
+  // ---------------- Completion ----------------
+  Achievement(
+    id: 'focus_mode',
+    category: 'complete',
+    emoji: '🎧',
+    name: 'Focus Mode',
+    description: 'Complete 3 assignments in the same week (Mon–Sun)',
+    metric: AchievementMetric.bestWeekCompletions,
+    target: 3,
+    rarity: AchievementRarity.rare,
+  ),
+  Achievement(
+    id: 'one_day_legend',
+    category: 'complete',
+    emoji: '⚡',
+    name: 'One Day Legend',
+    description: 'Complete 3 assignments on the same day',
+    metric: AchievementMetric.bestDayCompletions,
+    target: 3,
+    rarity: AchievementRarity.epic,
+    title: 'One Day Legend',
+  ),
+
+  // ---------------- On time ----------------
+  Achievement(
+    id: 'planner_pro',
+    category: 'time',
+    emoji: '🗓️',
+    name: 'Planner Pro',
+    description: 'Set a "Planned finish" date on 5 assignments',
+    metric: AchievementMetric.plannedAssignments,
+    target: 5,
+    rarity: AchievementRarity.rare,
+    title: 'Planner Pro',
+  ),
+  Achievement(
+    id: 'flawless',
+    category: 'time',
+    emoji: '💎',
+    name: 'Flawless',
+    description: 'Finish 10 assignments in a row on or before the deadline (none late)',
+    metric: AchievementMetric.flawlessRun,
+    target: 10,
+    rarity: AchievementRarity.legendary,
+    title: 'Flawless',
+  ),
+
+  // ---------------- Streak ----------------
+  Achievement(
+    id: 'study_fuel',
+    category: 'streak',
+    emoji: '☕',
+    name: 'Study Fuel',
+    description: 'Work on your assignments on 10 different days',
+    metric: AchievementMetric.activeDays,
+    target: 10,
+    rarity: AchievementRarity.common,
+  ),
+
+  // ---------------- Points & level ----------------
+  Achievement(
+    id: 'hall_of_fame',
+    category: 'points',
+    emoji: '🏛️',
+    name: 'Hall of Fame',
+    description: 'Collect 5,000 points',
+    metric: AchievementMetric.points,
+    target: 5000,
+    rarity: AchievementRarity.legendary,
+    title: 'Hall of Famer',
+  ),
+
+  // ---------------- Hidden ----------------
+  Achievement(
+    id: 'night_owl',
+    category: 'hidden',
+    emoji: '🦉',
+    name: 'Night Owl',
+    description: 'Complete an assignment late at night (between 10 PM and 4 AM)',
+    metric: AchievementMetric.nightCompletions,
+    target: 1,
+    rarity: AchievementRarity.rare,
+    secret: true,
+    secretHint: 'The moon is up and you are still buzzing...',
+    title: 'Night Owl',
+  ),
+  Achievement(
+    id: 'comeback_kid',
+    category: 'hidden',
+    emoji: '🔄',
+    name: 'Comeback Kid',
+    description: 'Come back and update an assignment after 7 or more days away',
+    metric: AchievementMetric.comebacks,
+    target: 1,
+    rarity: AchievementRarity.rare,
+    secret: true,
+    secretHint: 'Every hive welcomes its bees back...',
+  ),
+  Achievement(
+    id: 'tickle_jimmy',
+    category: 'hidden',
+    emoji: '🤭',
+    name: 'Tickle Jimmy',
+    description: 'Tap the Jimmy bee logo in the top bar 10 times quickly',
+    metric: AchievementMetric.tickledJimmy,
+    target: 1,
+    rarity: AchievementRarity.common,
+    secret: true,
+    secretHint: 'Jimmy is a little ticklish...',
+  ),
+  Achievement(
+    id: 'birthday_buzz',
+    category: 'hidden',
+    emoji: '🎂',
+    name: 'Birthday Buzz',
+    description: 'Set your birthday in Settings, then do your Daily check-in on your birthday',
+    metric: AchievementMetric.birthdayCheckin,
+    target: 1,
+    rarity: AchievementRarity.rare,
+    secret: true,
+    secretHint: 'A special day deserves a special check-in...',
+  ),
+  Achievement(
+    id: 'lucky_clover',
+    category: 'hidden',
+    emoji: '🍀',
+    name: 'Lucky Clover',
+    description: 'Complete an assignment on the 7th day of any month',
+    metric: AchievementMetric.luckyCompletions,
+    target: 1,
+    rarity: AchievementRarity.common,
+    secret: true,
+    secretHint: 'Lucky number seven...',
+  ),
+  Achievement(
+    id: 'last_second_hero',
+    category: 'hidden',
+    emoji: '🦸',
+    name: 'Last Second Hero',
+    description: 'Complete an assignment on its deadline day after 9 PM',
+    metric: AchievementMetric.lastSecondCompletions,
+    target: 1,
+    rarity: AchievementRarity.rare,
+    secret: true,
+    secretHint: 'Just before the clock runs out...',
+  ),
+  Achievement(
+    id: 'secret_explorer',
+    category: 'hidden',
+    emoji: '🗝️',
+    name: 'Secret Explorer',
+    description: 'Unlock 3 hidden achievements',
+    metric: AchievementMetric.hiddenUnlocked,
+    target: 3,
+    rarity: AchievementRarity.epic,
+    secret: true,
+    secretHint: 'Some badges like to hide...',
+    title: 'Secret Explorer',
+  ),
+
+  // =======================================================
+  // EVEN MORE BADGES (badge artwork 57-75)
+  // =======================================================
+
+  // ---------------- Getting started ----------------
+  Achievement(
+    id: 'moving_forward',
+    category: 'start',
+    emoji: '➡️',
+    name: 'Moving Forward',
+    description: 'Update the progress of an assignment (move the slider and save)',
+    metric: AchievementMetric.progressUpdates,
+    target: 1,
+    rarity: AchievementRarity.common,
+  ),
+  Achievement(
+    id: 'search_scout',
+    category: 'start',
+    emoji: '🔍',
+    name: 'Search Scout',
+    description: 'Use the search bar in Assignment Management to find an assignment',
+    metric: AchievementMetric.usedSearch,
+    target: 1,
+    rarity: AchievementRarity.common,
+  ),
+  Achievement(
+    id: 'stay_alert',
+    category: 'start',
+    emoji: '🔔',
+    name: 'Stay Alert',
+    description: 'Turn on Deadline reminders in Settings and press Save',
+    metric: AchievementMetric.remindersOn,
+    target: 1,
+    rarity: AchievementRarity.common,
+  ),
+  Achievement(
+    id: 'profile_ready',
+    category: 'start',
+    emoji: '🪪',
+    name: 'Profile Ready',
+    description: 'Complete your profile in Settings: full name, a new avatar and your birthday',
+    metric: AchievementMetric.profileParts,
+    target: 3,
+    rarity: AchievementRarity.common,
+  ),
+  Achievement(
+    id: 'cloud_uploader',
+    category: 'start',
+    emoji: '☁️',
+    name: 'Cloud Uploader',
+    description: 'Add your first evidence link (e.g. Google Drive) to an assignment',
+    metric: AchievementMetric.evidenceLinks,
+    target: 1,
+    rarity: AchievementRarity.common,
+  ),
+  Achievement(
+    id: 'task_builder',
+    category: 'start',
+    emoji: '🧱',
+    name: 'Task Builder',
+    description: 'Add 20 assignments',
+    metric: AchievementMetric.totalAssignments,
+    target: 20,
+    rarity: AchievementRarity.rare,
+  ),
+  Achievement(
+    id: 'detail_keeper',
+    category: 'start',
+    emoji: '📝',
+    name: 'Detail Keeper',
+    description: 'Write extra info (notes) on 10 assignments',
+    metric: AchievementMetric.detailedAssignments,
+    target: 10,
+    rarity: AchievementRarity.rare,
+  ),
+
+  // ---------------- Completion ----------------
+  Achievement(
+    id: 'progress_tracker',
+    category: 'complete',
+    emoji: '📈',
+    name: 'Progress Tracker',
+    description: 'Save 25 progress updates on your assignments',
+    metric: AchievementMetric.progressUpdates,
+    target: 25,
+    rarity: AchievementRarity.rare,
+  ),
+  Achievement(
+    id: 'speed_runner',
+    category: 'complete',
+    emoji: '👟',
+    name: 'Speed Runner',
+    description: 'Complete 3 assignments within 24 hours of adding them',
+    metric: AchievementMetric.quickCompletions,
+    target: 3,
+    rarity: AchievementRarity.rare,
+  ),
+  Achievement(
+    id: 'clean_sweep',
+    category: 'complete',
+    emoji: '🧹',
+    name: 'Clean Sweep',
+    description: 'Complete every assignment on your list (at least 5 added, none left unfinished)',
+    metric: AchievementMetric.clearedList,
+    target: 5,
+    rarity: AchievementRarity.rare,
+  ),
+  Achievement(
+    id: 'all_clear',
+    category: 'complete',
+    emoji: '📦',
+    name: 'All Clear',
+    description: 'Complete every assignment on your list with none late (at least 15 added)',
+    metric: AchievementMetric.clearedNoLate,
+    target: 15,
+    rarity: AchievementRarity.epic,
+    title: 'All Clear',
+  ),
+  Achievement(
+    id: 'month_master',
+    category: 'complete',
+    emoji: '📅',
+    name: 'Month Master',
+    description: 'Complete 10 assignments in the same month',
+    metric: AchievementMetric.bestMonthCompletions,
+    target: 10,
+    rarity: AchievementRarity.epic,
+    title: 'Month Master',
+  ),
+
+  // ---------------- On time ----------------
+  Achievement(
+    id: 'morning_person',
+    category: 'time',
+    emoji: '🌅',
+    name: 'Morning Person',
+    description: 'Complete an assignment in the morning (between 5 AM and 9 AM)',
+    metric: AchievementMetric.morningCompletions,
+    target: 1,
+    rarity: AchievementRarity.common,
+  ),
+  Achievement(
+    id: 'deadline_keeper',
+    category: 'time',
+    emoji: '🛡️',
+    name: 'Deadline Keeper',
+    description: 'Finish 5 assignments on time without ever extending their deadline',
+    metric: AchievementMetric.keptDeadlines,
+    target: 5,
+    rarity: AchievementRarity.rare,
+  ),
+  Achievement(
+    id: 'dashboard_pro',
+    category: 'time',
+    emoji: '📊',
+    name: 'Dashboard Pro',
+    description: 'Keep your on-time rate at 80% or higher after completing at least 10 assignments',
+    metric: AchievementMetric.onTimeRate,
+    target: 80,
+    rarity: AchievementRarity.rare,
+  ),
+  Achievement(
+    id: 'time_wizard',
+    category: 'time',
+    emoji: '🧙',
+    name: 'Time Wizard',
+    description: 'Finish 20 assignments early (before the deadline day)',
+    metric: AchievementMetric.earlyCompletions,
+    target: 20,
+    rarity: AchievementRarity.legendary,
+    title: 'Time Wizard',
+  ),
+
+  // ---------------- Journal ----------------
+  Achievement(
+    id: 'deep_thinker',
+    category: 'journal',
+    emoji: '💭',
+    name: 'Deep Thinker',
+    description: 'Write a reflection (what you did or learned) when updating 5 assignments',
+    metric: AchievementMetric.reflections,
+    target: 5,
+    rarity: AchievementRarity.rare,
+  ),
+
+  // ---------------- Points & level ----------------
+  Achievement(
+    id: 'peak_performer',
+    category: 'points',
+    emoji: '🏔️',
+    name: 'Peak Performer',
+    description: 'Reach Level 8 (Honey Master) by collecting 2,000 points',
+    metric: AchievementMetric.level,
+    target: 8,
+    rarity: AchievementRarity.epic,
+    title: 'Peak Performer',
+  ),
+
+  // ---------------- Collection ----------------
+  Achievement(
+    id: 'treasure_keeper',
+    category: 'social',
+    emoji: '💰',
+    name: 'Treasure Keeper',
+    description: 'Unlock 40 other achievements',
+    metric: AchievementMetric.unlockedCount,
+    target: 40,
+    rarity: AchievementRarity.legendary,
+    title: 'Treasure Keeper',
   ),
 ];
 
@@ -759,6 +1235,33 @@ int _listLength(
   return value is List ? value.length : 0;
 }
 
+/// True if a Daily check-in was done on the student's
+/// birthday. users/{uid}.birthday = "MM-DD" (set in Settings),
+/// journalDays = ["2026-03-12", ...].
+bool _checkedInOnBirthday(
+  Map<String, dynamic> userData,
+) {
+  final String birthday =
+      (userData['birthday'] ?? '').toString();
+
+  if (birthday.length != 5) {
+    return false;
+  }
+
+  final dynamic days =
+      userData['journalDays'];
+
+  if (days is! List) {
+    return false;
+  }
+
+  return days.any(
+    (day) => day.toString().endsWith(
+          '-$birthday',
+        ),
+  );
+}
+
 /// Current value of each metric from a users/{uid} document
 /// (except unlockedCount, which is worked out later).
 Map<AchievementMetric, int> achievementValuesFromUser(
@@ -821,6 +1324,64 @@ Map<AchievementMetric, int> achievementValuesFromUser(
         _num(userData['achievementShares']),
     AchievementMetric.challengesCompleted:
         _listLength(userData['challengesDone']),
+    AchievementMetric.nightCompletions:
+        _num(stats['nightCompletions']),
+    AchievementMetric.luckyCompletions:
+        _num(stats['luckyCompletions']),
+    AchievementMetric.lastSecondCompletions:
+        _num(stats['lastSecondCompletions']),
+    AchievementMetric.bestDayCompletions:
+        _num(stats['bestDayCompletions']),
+    AchievementMetric.bestWeekCompletions:
+        _num(stats['bestWeekCompletions']),
+    AchievementMetric.flawlessRun:
+        _num(stats['flawlessRun']),
+    AchievementMetric.plannedAssignments:
+        _num(stats['plannedAssignments']),
+    AchievementMetric.evidenceLinks:
+        _num(stats['evidenceLinks']),
+    AchievementMetric.comebacks:
+        _num(stats['comebacks']),
+    AchievementMetric.tickledJimmy:
+        userData['tickledJimmy'] == true ? 1 : 0,
+    AchievementMetric.birthdayCheckin:
+        _checkedInOnBirthday(userData) ? 1 : 0,
+    AchievementMetric.morningCompletions:
+        _num(stats['morningCompletions']),
+    // Saved updates, or at least the assignments
+    // already started (for older accounts).
+    AchievementMetric.progressUpdates:
+        _num(userData['progressUpdates']) >
+                _num(stats['startedAssignments'])
+            ? _num(userData['progressUpdates'])
+            : _num(stats['startedAssignments']),
+    AchievementMetric.usedSearch:
+        userData['usedSearch'] == true ? 1 : 0,
+    AchievementMetric.remindersOn:
+        userData['settings'] is Map &&
+                (userData['settings'] as Map)['deadlineReminder'] == true
+            ? 1
+            : 0,
+    AchievementMetric.profileParts:
+        ((userData['fullName'] ?? '').toString().trim().isNotEmpty ? 1 : 0) +
+            (avatarId.isNotEmpty && avatarId != defaultAvatarId ? 1 : 0) +
+            ((userData['birthday'] ?? '').toString().length == 5 ? 1 : 0),
+    AchievementMetric.keptDeadlines:
+        _num(stats['keptDeadlines']),
+    AchievementMetric.reflections:
+        _num(stats['reflections']),
+    AchievementMetric.onTimeRate:
+        _num(stats['onTimeRate']),
+    AchievementMetric.clearedList:
+        _num(stats['clearedList']),
+    AchievementMetric.detailedAssignments:
+        _num(stats['detailedAssignments']),
+    AchievementMetric.quickCompletions:
+        _num(stats['quickCompletions']),
+    AchievementMetric.clearedNoLate:
+        _num(stats['clearedNoLate']),
+    AchievementMetric.bestMonthCompletions:
+        _num(stats['bestMonthCompletions']),
   };
 }
 
@@ -903,12 +1464,20 @@ List<AchievementProgress> achievementProgressForUser(
     );
   }
 
+  // "Collection" achievements count the others, so they
+  // are worked out after the normal ones.
+  bool isCollection(
+    Achievement a,
+  ) {
+    return a.metric == AchievementMetric.unlockedCount ||
+        a.metric == AchievementMetric.hiddenUnlocked;
+  }
+
   // 1. Normal achievements.
   final Map<String, AchievementProgress> byId = {};
 
   for (final Achievement a in allAchievements) {
-    if (a.metric ==
-        AchievementMetric.unlockedCount) {
+    if (isCollection(a)) {
       continue;
     }
 
@@ -918,7 +1487,6 @@ List<AchievementProgress> achievementProgressForUser(
     );
   }
 
-  // 2. "Collection" achievements count the others.
   final int unlockedCount =
       byId.values
           .where(
@@ -926,19 +1494,62 @@ List<AchievementProgress> achievementProgressForUser(
           )
           .length;
 
+  final int hiddenCount =
+      byId.values
+          .where(
+            (item) =>
+                item.unlocked &&
+                item.achievement.secret,
+          )
+          .length;
+
+  // 2. Secret Explorer (hidden badges unlocked).
   for (final Achievement a in allAchievements) {
     if (a.metric ==
-        AchievementMetric.unlockedCount) {
+        AchievementMetric.hiddenUnlocked) {
       byId[a.id] = build(
         a,
-        a.id == 'completionist'
-            ? unlockedCount +
-                (byId['collector']?.unlocked == true
-                    ? 1
-                    : 0)
-            : unlockedCount,
+        hiddenCount,
       );
     }
+  }
+
+  // 3. Collector, then Completionist (counts everything
+  //    else, including Collector and Secret Explorer).
+  for (final Achievement a in allAchievements) {
+    if (a.metric !=
+        AchievementMetric.unlockedCount) {
+      continue;
+    }
+
+    if (a.id == 'completionist') {
+      continue;
+    }
+
+    byId[a.id] = build(
+      a,
+      unlockedCount,
+    );
+  }
+
+  for (final Achievement a in allAchievements) {
+    if (a.id != 'completionist') {
+      continue;
+    }
+
+    final int others =
+        byId.entries
+            .where(
+              (entry) =>
+                  entry.key != 'completionist' &&
+                  entry.value.unlocked,
+            )
+            .length;
+
+    byId[a.id] = build(
+      a,
+      others,
+    );
   }
 
   // Keep the order of allAchievements.
@@ -1119,3 +1730,21 @@ Future<void> markAchievementsSeen() {
     },
   );
 }
+
+// ---------------------------------------------------------
+// BADGE ARTWORK
+// ---------------------------------------------------------
+//
+// assets/images/badges/<achievement id>.png
+// (320 x 320, transparent; originals in design/badges_original)
+// ---------------------------------------------------------
+
+String achievementImage(
+  Achievement achievement,
+) {
+  return 'assets/images/badges/${achievement.id}.png';
+}
+
+/// Shown for hidden achievements that are still locked.
+const String hiddenAchievementImage =
+    'assets/images/badges/hidden_locked.png';

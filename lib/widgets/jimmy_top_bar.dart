@@ -6,6 +6,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../data/achievements.dart';
 import '../data/avatar_options.dart';
 import '../data/level_rules.dart';
+import '../data/user_stats.dart';
 import '../pages/achievement_library_page.dart';
 import '../pages/assignment_management_page.dart';
 import '../pages/journal_page.dart';
@@ -131,6 +132,76 @@ class JimmyTopBar extends StatefulWidget {
 
 class _JimmyTopBarState
     extends State<JimmyTopBar> {
+  // =========================================================
+  // TICKLE JIMMY (hidden "Tickle Jimmy" achievement)
+  // =========================================================
+  //
+  // Tap the bee logo 10 times quickly (each tap within
+  // 2 seconds of the last one).
+  // =========================================================
+
+  int _tickles = 0;
+
+  DateTime? _lastTickle;
+
+  Future<void> _tickleJimmy() async {
+    final DateTime now =
+        DateTime.now();
+
+    if (_lastTickle == null ||
+        now.difference(_lastTickle!) >
+            const Duration(
+              seconds: 2,
+            )) {
+      _tickles = 0;
+    }
+
+    _lastTickle = now;
+    _tickles++;
+
+    if (_tickles < 10) {
+      return;
+    }
+
+    _tickles = 0;
+
+    final User? user =
+        FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      return;
+    }
+
+    ScaffoldMessenger.of(context)
+        .showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Hehe! That tickles! 🐝',
+        ),
+      ),
+    );
+
+    try {
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .set(
+        {
+          'tickledJimmy': true,
+        },
+        SetOptions(
+          merge: true,
+        ),
+      );
+
+      await refreshUserStats();
+    } catch (error) {
+      debugPrint(
+        'Unable to save tickle: $error',
+      );
+    }
+  }
+
   // =========================================================
   // COLORS
   // =========================================================
@@ -306,7 +377,12 @@ class _JimmyTopBarState
                       mainAxisSize:
                           MainAxisSize.min,
                       children: [
-                        Container(
+                        // Tap 10 times quickly for a secret badge.
+                        Listener(
+                          onPointerDown: (_) {
+                            _tickleJimmy();
+                          },
+                          child: Container(
                           width: 44,
                           height: 44,
                           padding:
@@ -319,6 +395,7 @@ class _JimmyTopBarState
                             'assets/images/bee.png',
                             fit: BoxFit.contain,
                           ),
+                        ),
                         ),
 
                         const SizedBox(

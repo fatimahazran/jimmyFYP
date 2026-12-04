@@ -367,6 +367,65 @@ class UserStats {
   /// This week (Mon–Sun): new assignments added.
   final int createdThisWeek;
 
+  // ---------- For the newer badges ----------
+
+  /// Completed between 10 PM and 4 AM.
+  final int nightCompletions;
+
+  /// Completed on the 7th of a month.
+  final int luckyCompletions;
+
+  /// Completed on the deadline day after 9 PM.
+  final int lastSecondCompletions;
+
+  /// Most assignments completed on one day.
+  final int bestDayCompletions;
+
+  /// Most assignments completed in one week (Mon–Sun).
+  final int bestWeekCompletions;
+
+  /// Longest run of completions in a row that were not late.
+  final int flawlessRun;
+
+  /// Assignments with a "Planned finish" date.
+  final int plannedAssignments;
+
+  /// Assignments with an evidence link.
+  final int evidenceLinks;
+
+  /// Times the student came back after 7+ days away.
+  final int comebacks;
+
+  /// Completed between 5 AM and 9 AM.
+  final int morningCompletions;
+
+  /// Assignments with progress above 0%.
+  final int startedAssignments;
+
+  /// Finished on time without ever changing the deadline.
+  final int keptDeadlines;
+
+  /// Assignments with a reflection written.
+  final int reflections;
+
+  /// Assignments with extra info / notes.
+  final int detailedAssignments;
+
+  /// Completed within 24 hours of being added.
+  final int quickCompletions;
+
+  /// Most assignments completed in one month.
+  final int bestMonthCompletions;
+
+  /// Number of assignments when ALL of them are completed (else 0).
+  final int clearedList;
+
+  /// Same as clearedList, but only if none were late.
+  final int clearedNoLate;
+
+  /// On-time rate in % (only after 10 completions, else 0).
+  final int onTimeRate;
+
   const UserStats({
     required this.totalAssignments,
     required this.completedAssignments,
@@ -386,6 +445,25 @@ class UserStats {
     required this.checkinStreak,
     required this.earlyThisWeek,
     required this.createdThisWeek,
+    this.nightCompletions = 0,
+    this.luckyCompletions = 0,
+    this.lastSecondCompletions = 0,
+    this.bestDayCompletions = 0,
+    this.bestWeekCompletions = 0,
+    this.flawlessRun = 0,
+    this.plannedAssignments = 0,
+    this.evidenceLinks = 0,
+    this.comebacks = 0,
+    this.morningCompletions = 0,
+    this.startedAssignments = 0,
+    this.keptDeadlines = 0,
+    this.reflections = 0,
+    this.detailedAssignments = 0,
+    this.quickCompletions = 0,
+    this.bestMonthCompletions = 0,
+    this.clearedList = 0,
+    this.clearedNoLate = 0,
+    this.onTimeRate = 0,
   });
 
   Map<String, dynamic> toMap() {
@@ -408,6 +486,25 @@ class UserStats {
       'checkinStreak': checkinStreak,
       'earlyThisWeek': earlyThisWeek,
       'createdThisWeek': createdThisWeek,
+      'nightCompletions': nightCompletions,
+      'luckyCompletions': luckyCompletions,
+      'lastSecondCompletions': lastSecondCompletions,
+      'bestDayCompletions': bestDayCompletions,
+      'bestWeekCompletions': bestWeekCompletions,
+      'flawlessRun': flawlessRun,
+      'plannedAssignments': plannedAssignments,
+      'evidenceLinks': evidenceLinks,
+      'comebacks': comebacks,
+      'morningCompletions': morningCompletions,
+      'startedAssignments': startedAssignments,
+      'keptDeadlines': keptDeadlines,
+      'reflections': reflections,
+      'detailedAssignments': detailedAssignments,
+      'quickCompletions': quickCompletions,
+      'bestMonthCompletions': bestMonthCompletions,
+      'clearedList': clearedList,
+      'clearedNoLate': clearedNoLate,
+      'onTimeRate': onTimeRate,
     };
   }
 }
@@ -453,6 +550,27 @@ UserStats calculateUserStats({
   int late = 0;
   int levels = 0;
 
+  int night = 0;
+  int lucky = 0;
+  int lastSecond = 0;
+  int planned = 0;
+  int evidence = 0;
+
+  int morning = 0;
+  int started = 0;
+  int kept = 0;
+  int reflections = 0;
+  int detailed = 0;
+  int quick = 0;
+
+  final Map<String, int> perMonth = {};
+
+  final Map<String, int> perDay = {};
+  final Map<String, int> perWeek = {};
+
+  // (completed time, was it late?) for the Flawless run.
+  final List<(DateTime, bool)> finished = [];
+
   for (final Map<String, dynamic> data
       in assignments) {
     // ---------- Added this week ----------
@@ -494,6 +612,29 @@ UserStats calculateUserStats({
       }
     }
 
+    // ---------- Planning + evidence ----------
+    if (data['estimatedCompletionDate'] is Timestamp) {
+      planned++;
+    }
+
+    if ((data['evidenceLink'] ?? '').toString().trim().isNotEmpty) {
+      evidence++;
+    }
+
+    if ((data['info'] ?? '').toString().trim().isNotEmpty) {
+      detailed++;
+    }
+
+    if ((data['reflection'] ?? '').toString().trim().isNotEmpty) {
+      reflections++;
+    }
+
+    if ((data['progress'] is num &&
+            (data['progress'] as num) > 0) ||
+        data['status'] == 'Completed') {
+      started++;
+    }
+
     // ---------- Completions ----------
     if (data['status'] != 'Completed') {
       continue;
@@ -508,6 +649,53 @@ UserStats calculateUserStats({
 
     final dynamic completedAt =
         data['completedAt'];
+
+    if (completedAt is Timestamp) {
+      final DateTime doneAt =
+          completedAt.toDate();
+
+      if (doneAt.hour >= 22 ||
+          doneAt.hour < 4) {
+        night++;
+      }
+
+      if (doneAt.day == 7) {
+        lucky++;
+      }
+
+      if (doneAt.hour >= 5 &&
+          doneAt.hour < 9) {
+        morning++;
+      }
+
+      if (createdAt is Timestamp &&
+          doneAt
+                  .difference(
+                    createdAt.toDate(),
+                  )
+                  .inHours <
+              24) {
+        quick++;
+      }
+
+      perMonth.update(
+        '${doneAt.year}-${doneAt.month}',
+        (value) => value + 1,
+        ifAbsent: () => 1,
+      );
+
+      perDay.update(
+        dayKey(doneAt),
+        (value) => value + 1,
+        ifAbsent: () => 1,
+      );
+
+      perWeek.update(
+        weekKey(doneAt),
+        (value) => value + 1,
+        ifAbsent: () => 1,
+      );
+    }
 
     if (completedAt is Timestamp) {
       final int weekday =
@@ -552,6 +740,18 @@ UserStats calculateUserStats({
       due,
     );
 
+    finished.add(
+      (
+        completedAt.toDate(),
+        doneDay.isAfter(dueDay),
+      ),
+    );
+
+    if (!doneDay.isAfter(dueDay) &&
+        originalDeadline == null) {
+      kept++;
+    }
+
     if (doneDay.isBefore(dueDay)) {
       early++;
 
@@ -562,6 +762,10 @@ UserStats calculateUserStats({
       }
     } else if (doneDay.isAtSameMomentAs(dueDay)) {
       onTime++;
+
+      if (completedAt.toDate().hour >= 21) {
+        lastSecond++;
+      }
     } else {
       late++;
     }
@@ -572,6 +776,56 @@ UserStats calculateUserStats({
     activityDays: activityDays,
     assignments: assignments,
   );
+
+  // ---------- Flawless: longest run with none late ----------
+  finished.sort(
+    (a, b) => a.$1.compareTo(b.$1),
+  );
+
+  int run = 0;
+  int bestRun = 0;
+
+  for (final (DateTime, bool) item in finished) {
+    if (item.$2) {
+      run = 0;
+    } else {
+      run++;
+
+      if (run > bestRun) {
+        bestRun = run;
+      }
+    }
+  }
+
+  // ---------- Comebacks: back after 7+ days away ----------
+  final List<DateTime> days = activeDays
+      .map(_parseDayKey)
+      .whereType<DateTime>()
+      .toList()
+    ..sort();
+
+  int comebacks = 0;
+
+  for (int i = 1; i < days.length; i++) {
+    if (days[i].difference(days[i - 1]).inDays > 7) {
+      comebacks++;
+    }
+  }
+
+  // Every assignment on the list is completed.
+  final bool allDone =
+      assignments.isNotEmpty &&
+          completed == assignments.length;
+
+  int maxOf(
+    Iterable<int> values,
+  ) {
+    return values.isEmpty
+        ? 0
+        : values.reduce(
+            (a, b) => a > b ? a : b,
+          );
+  }
 
   final StreakResult streak =
       calculateStreak(
@@ -618,6 +872,27 @@ UserStats calculateUserStats({
     ).longest,
     earlyThisWeek: earlyWeek,
     createdThisWeek: createdWeek,
+    nightCompletions: night,
+    luckyCompletions: lucky,
+    lastSecondCompletions: lastSecond,
+    bestDayCompletions: maxOf(perDay.values),
+    bestWeekCompletions: maxOf(perWeek.values),
+    flawlessRun: bestRun,
+    plannedAssignments: planned,
+    evidenceLinks: evidence,
+    comebacks: comebacks,
+    morningCompletions: morning,
+    startedAssignments: started,
+    keptDeadlines: kept,
+    reflections: reflections,
+    detailedAssignments: detailed,
+    quickCompletions: quick,
+    bestMonthCompletions: maxOf(perMonth.values),
+    clearedList: allDone ? assignments.length : 0,
+    clearedNoLate: allDone && late == 0 ? assignments.length : 0,
+    onTimeRate: completed >= 10
+        ? ((early + onTime) * 100) ~/ completed
+        : 0,
   );
 }
 

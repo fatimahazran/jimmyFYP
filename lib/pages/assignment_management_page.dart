@@ -68,6 +68,9 @@ class _AssignmentManagementPageState
 
   Timer? _searchDebounce;
 
+  /// Search Scout badge saved already (this visit).
+  bool _searchSaved = false;
+
   Stream<QuerySnapshot<Map<String, dynamic>>>?
       _assignmentStream;
 
@@ -263,8 +266,57 @@ class _AssignmentManagementPageState
                   .trim()
                   .toLowerCase();
         });
+
+        if (_searchText.isNotEmpty) {
+          _saveSearchUsed();
+        }
       },
     );
+  }
+
+  /// First search ever -> Search Scout badge.
+  Future<void> _saveSearchUsed() async {
+    if (_searchSaved) {
+      return;
+    }
+
+    _searchSaved = true;
+
+    final User? user =
+        FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      return;
+    }
+
+    try {
+      final DocumentReference<Map<String, dynamic>> userRef =
+          FirebaseFirestore.instance
+              .collection('users')
+              .doc(user.uid);
+
+      final DocumentSnapshot<Map<String, dynamic>> snapshot =
+          await userRef.get();
+
+      if (snapshot.data()?['usedSearch'] == true) {
+        return;
+      }
+
+      await userRef.set(
+        {
+          'usedSearch': true,
+        },
+        SetOptions(
+          merge: true,
+        ),
+      );
+
+      await refreshUserStats();
+    } catch (error) {
+      debugPrint(
+        'Unable to save search: $error',
+      );
+    }
   }
 
   void _submitSearch() {

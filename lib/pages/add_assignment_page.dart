@@ -755,6 +755,24 @@ class _AddAssignmentPageState extends State<AddAssignmentPage> {
           result: pointsResult,
         );
 
+        // Count progress updates (Moving Forward /
+        // Progress Tracker badges).
+        if (_progress.round() !=
+            _originalProgress.round()) {
+          batch.set(
+            FirebaseFirestore.instance
+                .collection('users')
+                .doc(currentUser.uid),
+            {
+              'progressUpdates':
+                  FieldValue.increment(1),
+            },
+            SetOptions(
+              merge: true,
+            ),
+          );
+        }
+
         // STREAK: today counts as an active day only if the
         // progress really went UP.
         final int previousSavedProgress =
