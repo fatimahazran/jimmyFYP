@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../data/level_rules.dart';
 import '../data/points_rules.dart';
 import '../data/user_stats.dart';
+import '../widgets/auth_widgets.dart';
+import '../widgets/jimmy_card.dart';
 import '../widgets/jimmy_top_bar.dart';
 import '../widgets/level_widgets.dart';
 import '../widgets/points_info_dialog.dart';
 import '../widgets/points_reward_dialog.dart';
+import '../widgets/hex_widgets.dart';
 
 part 'add_assignment/points_helpers.dart';
 part 'add_assignment/form_layout.dart';
@@ -95,9 +99,7 @@ class _AddAssignmentPageState extends State<AddAssignmentPage> {
   // =========================================================
 
   static const Color backgroundColor =
-      Color.fromARGB(255, 255, 237, 182);
-
-  static const Color cardColor = Colors.white;
+      Color(0xFFFFF9EC);
 
   static const Color darkColor =
       Color(0xFF161925);
@@ -1056,7 +1058,16 @@ class _AddAssignmentPageState extends State<AddAssignmentPage> {
       backgroundColor:
           backgroundColor,
 
-      body: Column(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Positioned.fill(
+            child: CustomPaint(
+              painter: AuthDotsPainter(),
+            ),
+          ),
+
+          Column(
         children: [
           // Shared top bar (lib/widgets/jimmy_top_bar.dart)
           // Back is blocked while saving.
@@ -1153,6 +1164,8 @@ class _AddAssignmentPageState extends State<AddAssignmentPage> {
         ],
             ),
           ),
+        ],
+      ),
         ],
       ),
     );

@@ -423,10 +423,7 @@ extension _DashboardSummary on _DashboardPageState {
                   width: 50,
                   height: 50,
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                    color: _DashboardPageState.yellowColor,
-                    shape: BoxShape.circle,
-                  ),
+                  decoration: const ShapeDecoration(color: _DashboardPageState.yellowColor, shape: HexagonBorder(),),
                   child: Text(
                     info.current.emoji,
                     style: const TextStyle(
@@ -987,10 +984,7 @@ extension _DashboardSummary on _DashboardPageState {
           Container(
             width: 10,
             height: 10,
-            decoration: BoxDecoration(
-              color: accent,
-              shape: BoxShape.circle,
-            ),
+            decoration: ShapeDecoration(color: accent, shape: const HexagonBorder(),),
           ),
         ],
       ),

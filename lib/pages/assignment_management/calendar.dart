@@ -522,12 +522,12 @@ extension _AssignmentCalendar on _AssignmentManagementPageState {
       message: tooltip,
       child: Material(
         color: Colors.transparent,
-        shape: const CircleBorder(),
+        shape: const HexagonBorder(),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           customBorder:
-              const CircleBorder(),
+              const HexagonBorder(),
           hoverColor: _AssignmentManagementPageState.softYellow,
           child: SizedBox(
             width: 36,
@@ -828,16 +828,11 @@ extension _AssignmentCalendar on _AssignmentManagementPageState {
                           Alignment.center,
 
                       decoration:
-                          BoxDecoration(
-                        color:
+                          ShapeDecoration(color:
                             isToday
                                 ? _AssignmentManagementPageState.yellowColor
                                 : Colors
-                                    .transparent,
-
-                        shape:
-                            BoxShape.circle,
-                      ),
+                                    .transparent, shape: const HexagonBorder(),),
 
                       child: Text(
                         '$day',

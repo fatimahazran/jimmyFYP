@@ -232,28 +232,7 @@ extension _DashboardBottom on _DashboardPageState {
                       30,
                 ),
               ] else
-                Container(
-                  decoration:
-                      BoxDecoration(
-                    border:
-                        Border.all(
-                      color:
-                          const Color(
-                        0xFFEFEBE0,
-                      ),
-                    ),
-
-                    borderRadius:
-                        BorderRadius.circular(
-                      14,
-                    ),
-                  ),
-
-                  clipBehavior:
-                      Clip.antiAlias,
-
-                  child:
-                      Column(
+                Column(
                     children: [
                       for (int i = 0;
                           i <
@@ -283,14 +262,10 @@ extension _DashboardBottom on _DashboardPageState {
                         if (i <
                             preview.length -
                                 1)
-                          const Divider(
-                            height:
-                                1,
-                          ),
+                          const SizedBox(height: 10),
                       ],
                     ],
                   ),
-                ),
             ],
           ),
         );

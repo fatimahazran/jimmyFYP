@@ -360,39 +360,70 @@ extension _AddAssignmentForm on _AddAssignmentPageState {
         (data['status'] ?? 'Pending')
             .toString();
 
-    return Column(
-      crossAxisAlignment:
-          CrossAxisAlignment.start,
+    final Widget text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          pageTitle,
-          style:
-              const TextStyle(
-            fontSize: 32,
-            fontWeight:
-                FontWeight.w800,
-            color: _AddAssignmentPageState.darkColor,
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 6,
+          ),
+          decoration: BoxDecoration(
+            color: _AddAssignmentPageState.yellowColor.withValues(
+              alpha: 0.1,
+            ),
+            borderRadius: BorderRadius.circular(
+              20,
+            ),
+            border: Border.all(
+              color: _AddAssignmentPageState.yellowColor.withValues(
+                alpha: 0.4,
+              ),
+            ),
+          ),
+          child: Text(
+            widget.isEditMode
+                ? '✏️ Keep buzzing on this task'
+                : '📝 A new task for your hive',
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+            ),
           ),
         ),
 
         const SizedBox(
-          height: 6,
+          height: 14,
+        ),
+
+        Text(
+          pageTitle,
+          style: GoogleFonts.fredoka(
+            fontSize: 34,
+            fontWeight: FontWeight.w700,
+            height: 1.1,
+            color: Colors.white,
+          ),
+        ),
+
+        const SizedBox(
+          height: 8,
         ),
 
         Text(
           widget.isEditMode
               ? 'Update your progress, then add a short reflection and a link to your work.'
               : 'Fill in the 5 steps below. It only takes a minute.',
-          style:
-              const TextStyle(
-            color: _AddAssignmentPageState.greyText,
+          style: const TextStyle(
             fontSize: 15,
-            height: 1.4,
+            height: 1.5,
+            color: Color(0xFFD4D7E0),
           ),
         ),
 
         const SizedBox(
-          height: 14,
+          height: 16,
         ),
 
         Wrap(
@@ -403,26 +434,113 @@ extension _AddAssignmentForm on _AddAssignmentPageState {
                 courseCode.isNotEmpty)
               _headerChip(
                 courseCode,
-                _AddAssignmentPageState.softYellow,
+                _AddAssignmentPageState.yellowColor,
               ),
-
             if (widget.isEditMode)
               _headerChip(
                 '$status • ${_originalProgress.round()}% saved',
                 Colors.white,
               ),
-
             _headerChip(
               '* Required field',
               Colors.white,
-              textColor:
-                  const Color(
+              textColor: const Color(
                 0xFFB42318,
               ),
             ),
           ],
         ),
       ],
+    );
+
+    // Dark hive banner (same style as the Dashboard hero).
+    return Container(
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(
+          28,
+        ),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF232838),
+            Color(0xFF12141D),
+          ],
+        ),
+      ),
+      child: Stack(
+        children: [
+          const Positioned.fill(
+            child: CustomPaint(
+              painter: HoneycombPainter(),
+            ),
+          ),
+
+          LayoutBuilder(
+            builder: (
+              context,
+              constraints,
+            ) {
+              final bool small =
+                  constraints.maxWidth < 560;
+
+              return Padding(
+                padding: EdgeInsets.all(
+                  small ? 22 : 30,
+                ),
+                child: small
+                    ? text
+                    : Row(
+                        children: [
+                          Expanded(
+                            child: text,
+                          ),
+
+                          const SizedBox(
+                            width: 20,
+                          ),
+
+                          // Floating emoji bee tile
+                          FloatingBee(
+                            child: Container(
+                              width: 92,
+                              height: 92,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: _AddAssignmentPageState.yellowColor,
+                                borderRadius: BorderRadius.circular(
+                                  26,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: _AddAssignmentPageState.yellowColor
+                                        .withValues(
+                                      alpha: 0.35,
+                                    ),
+                                    blurRadius: 24,
+                                    spreadRadius: 2,
+                                  ),
+                                ],
+                              ),
+                              child: Text(
+                                widget.isEditMode
+                                    ? '✏️'
+                                    : '🐝',
+                                style: const TextStyle(
+                                  fontSize: 46,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 
@@ -444,13 +562,7 @@ extension _AddAssignmentForm on _AddAssignmentPageState {
             BorderRadius.circular(
           20,
         ),
-        border: Border.all(
-          color:
-              const Color(
-            0xFFEDE7D3,
-          ),
         ),
-      ),
       child: Text(
         text,
         style: TextStyle(
@@ -475,67 +587,67 @@ extension _AddAssignmentForm on _AddAssignmentPageState {
     required Widget child,
   }) {
     return Container(
-      width:
-          double.infinity,
-
-      padding:
-          const EdgeInsets.all(
+      width: double.infinity,
+      padding: const EdgeInsets.all(
         26,
       ),
-
-      decoration:
-          BoxDecoration(
-        color: _AddAssignmentPageState.cardColor,
-
-        borderRadius:
-            BorderRadius.circular(
-          22,
-        ),
-
-        boxShadow: [
-          BoxShadow(
-            color:
-                Colors.black
-                    .withValues(
-              alpha: 0.04,
-            ),
-            blurRadius: 15,
-            offset:
-                const Offset(
-              0,
-              5,
-            ),
-          ),
-        ],
-      ),
-
+      decoration: jimmyCardDecoration(),
       child: Column(
-        crossAxisAlignment:
-            CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment:
-                CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 46,
-                height: 46,
-                alignment:
-                    Alignment.center,
-                decoration:
-                    BoxDecoration(
-                  color: _AddAssignmentPageState.softYellow,
-                  borderRadius:
-                      BorderRadius.circular(
-                    14,
-                  ),
-                ),
-                child: Text(
-                  emoji,
-                  style:
-                      const TextStyle(
-                    fontSize: 21,
-                  ),
+              // Emoji tile with a small step number
+              SizedBox(
+                width: 54,
+                height: 54,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      width: 50,
+                      height: 50,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: _AddAssignmentPageState.softYellow,
+                        borderRadius: BorderRadius.circular(
+                          15,
+                        ),
+                        border: Border.all(
+                          color: jimmyCardBorder,
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Text(
+                        emoji,
+                        style: const TextStyle(
+                          fontSize: 23,
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: Container(
+                        width: 22,
+                        height: 22,
+                        alignment: Alignment.center,
+                        decoration: ShapeDecoration(color: _AddAssignmentPageState.darkColor, shape: HexagonBorder(side: BorderSide(
+                            color: Colors.white,
+                            width: 2,
+                          )),),
+                        child: Text(
+                          '$step',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: _AddAssignmentPageState.yellowColor,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
 
@@ -545,19 +657,15 @@ extension _AddAssignmentForm on _AddAssignmentPageState {
 
               Expanded(
                 child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment
-                          .start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'STEP $step',
-                      style:
-                          const TextStyle(
+                      'STEP $step OF 5',
+                      style: const TextStyle(
                         fontSize: 11,
-                        fontWeight:
-                            FontWeight.w800,
-                        letterSpacing: 0.8,
-                        color: _AddAssignmentPageState.greyText,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1,
+                        color: Color(0xFFC98B1C),
                       ),
                     ),
 
@@ -567,12 +675,11 @@ extension _AddAssignmentForm on _AddAssignmentPageState {
 
                     Text(
                       title,
-                      style:
-                          const TextStyle(
-                        fontSize: 19,
-                        fontWeight:
-                            FontWeight.w800,
+                      style: GoogleFonts.fredoka(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
                         color: _AddAssignmentPageState.darkColor,
+                        height: 1.15,
                       ),
                     ),
 
@@ -582,8 +689,7 @@ extension _AddAssignmentForm on _AddAssignmentPageState {
 
                     Text(
                       subtitle,
-                      style:
-                          const TextStyle(
+                      style: const TextStyle(
                         fontSize: 13,
                         color: _AddAssignmentPageState.greyText,
                         height: 1.4,
@@ -701,9 +807,9 @@ extension _AddAssignmentForm on _AddAssignmentPageState {
 
           borderSide:
               const BorderSide(
-            color:
-                Color(0xFFEDE7D3),
-          ),
+              color: jimmyCardBorder,
+              width: 1.5,
+            ),
         ),
 
         enabledBorder:
@@ -715,9 +821,9 @@ extension _AddAssignmentForm on _AddAssignmentPageState {
 
           borderSide:
               const BorderSide(
-            color:
-                Color(0xFFEDE7D3),
-          ),
+              color: jimmyCardBorder,
+              width: 1.5,
+            ),
         ),
 
         focusedBorder:

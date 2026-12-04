@@ -25,6 +25,7 @@ import 'assignment_detail_page.dart';
 import 'journal_page.dart';
 import 'leaderboard_page.dart';
 import 'settings_page.dart';
+import '../widgets/hex_widgets.dart';
 
 part 'dashboard/summary.dart';
 part 'dashboard/assignment_progress.dart';

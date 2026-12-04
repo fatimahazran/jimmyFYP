@@ -6,84 +6,132 @@ extension _AddAssignmentProgress on _AddAssignmentPageState {
   // =========================================================
   // PROGRESS
   // =========================================================
+  //
+  //   [📈 Current Progress]  [How points work]      45%
+  //   (previous progress chip, edit mode only)
+  //   ====== slider ======
+  //   🌱 5%   🌿 25%   🌻 50%  ...  ✅ 100%   (level track)
+  //   live points preview card
+  // =========================================================
 
   Widget _buildProgressSection() {
+    final int progress =
+        _progress.round();
+
     return Container(
-      padding:
-          const EdgeInsets.all(
+      padding: const EdgeInsets.all(
         22,
       ),
-
-      decoration:
-          BoxDecoration(
-        color:
-            const Color(
+      decoration: BoxDecoration(
+        color: const Color(
           0xFFFFFBEC,
         ),
-
-        borderRadius:
-            BorderRadius.circular(
-          18,
+        borderRadius: BorderRadius.circular(
+          20,
+        ),
+        border: Border.all(
+          color: jimmyCardBorder,
+          width: 1.5,
         ),
       ),
-
-      child:
-          Column(
-        crossAxisAlignment:
-            CrossAxisAlignment.start,
-
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Text(
-                'Current Progress',
+              Expanded(
+                child: Wrap(
+                  spacing: 10,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    jimmySectionTitle(
+                      emoji: '📈',
+                      title: 'Current Progress',
+                      size: 19,
+                    ),
 
-                style:
-                    TextStyle(
-                  fontSize:
-                      17,
-
-                  fontWeight:
-                      FontWeight.w700,
+                    // "How points work" pill
+                    Material(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(
+                        20,
+                      ),
+                      child: InkWell(
+                        onTap: () {
+                          showPointsInfoDialog(
+                            context,
+                          );
+                        },
+                        borderRadius: BorderRadius.circular(
+                          20,
+                        ),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 11,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(
+                              20,
+                            ),
+                            border: Border.all(
+                              color: jimmyCardBorder,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                '⭐',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                ),
+                              ),
+                              SizedBox(
+                                width: 5,
+                              ),
+                              Text(
+                                'How points work',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: _AddAssignmentPageState.darkColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
 
               const SizedBox(
-                width: 4,
+                width: 10,
               ),
 
-              // "How points work" button
-              IconButton(
-                tooltip:
-                    'How points work',
-                visualDensity:
-                    VisualDensity.compact,
-                onPressed: () {
-                  showPointsInfoDialog(
-                    context,
-                  );
-                },
-                icon:
-                    const Icon(
-                  Icons.help_outline,
-                  size: 20,
-                  color:
-                      _AddAssignmentPageState.greyText,
+              // Big percentage
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
                 ),
-              ),
-
-              const Spacer(),
-
-              Text(
-                '${_progress.round()}%',
-
-                style:
-                    const TextStyle(
-                  fontSize:
-                      17,
-
-                  fontWeight:
-                      FontWeight.w800,
+                decoration: BoxDecoration(
+                  color: _AddAssignmentPageState.darkColor,
+                  borderRadius: BorderRadius.circular(
+                    16,
+                  ),
+                ),
+                child: Text(
+                  '$progress%',
+                  style: GoogleFonts.fredoka(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w700,
+                    color: _AddAssignmentPageState.yellowColor,
+                  ),
                 ),
               ),
             ],
@@ -91,61 +139,148 @@ extension _AddAssignmentProgress on _AddAssignmentPageState {
 
           if (widget.isEditMode) ...[
             const SizedBox(
-              height:
-                  8,
+              height: 10,
             ),
-
-            Text(
-              'Previous progress: ${_originalProgress.round()}%',
-
-              style:
-                  const TextStyle(
-                color:
-                    _AddAssignmentPageState.greyText,
-
-                fontSize:
-                    13,
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: 5,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(
+                  20,
+                ),
+              ),
+              child: Text(
+                '💾 Previous progress: ${_originalProgress.round()}%',
+                style: const TextStyle(
+                  color: _AddAssignmentPageState.greyText,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
 
-          Slider(
-            value:
-                _progress,
+          const SizedBox(
+            height: 10,
+          ),
 
-            min:
-                0,
-
-            max:
-                100,
-
-            divisions:
-                20,
-
-            activeColor:
-                _AddAssignmentPageState.yellowColor,
-
-            label:
-                '${_progress.round()}%',
-
-            onChanged:
-                (
-              value,
-            ) {
-              _setProgress(
+          SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              trackHeight: 10,
+              activeTrackColor: _AddAssignmentPageState.yellowColor,
+              inactiveTrackColor: Colors.white,
+              thumbColor: _AddAssignmentPageState.darkColor,
+              overlayColor: _AddAssignmentPageState.yellowColor.withValues(
+                alpha: 0.25,
+              ),
+              activeTickMarkColor: Colors.transparent,
+              inactiveTickMarkColor: Colors.transparent,
+              valueIndicatorColor: _AddAssignmentPageState.darkColor,
+              valueIndicatorTextStyle: const TextStyle(
+                color: _AddAssignmentPageState.yellowColor,
+                fontWeight: FontWeight.w800,
+              ),
+              thumbShape: const HexSliderThumb(),
+            ),
+            child: Slider(
+              value: _progress,
+              min: 0,
+              max: 100,
+              divisions: 20,
+              label: '$progress%',
+              onChanged: (
                 value,
-              );
-            },
+              ) {
+                _setProgress(
+                  value,
+                );
+              },
+            ),
+          ),
+
+          // Level track
+          _buildLevelTrack(
+            progress,
           ),
 
           const SizedBox(
-            height: 6,
+            height: 16,
           ),
 
           // Live points preview
           _buildPointsPreview(),
         ],
       ),
+    );
+  }
+
+  /// Small chips for each level; reached ones light up.
+  Widget _buildLevelTrack(
+    int progress,
+  ) {
+    Widget chip(
+      String emoji,
+      String label,
+      bool reached,
+    ) {
+      return AnimatedContainer(
+        duration: const Duration(
+          milliseconds: 200,
+        ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 10,
+          vertical: 6,
+        ),
+        decoration: BoxDecoration(
+          color: reached
+              ? _AddAssignmentPageState.yellowColor
+              : Colors.white,
+          borderRadius: BorderRadius.circular(
+            20,
+          ),
+          border: Border.all(
+            color: reached
+                ? _AddAssignmentPageState.darkColor
+                : jimmyCardBorder,
+            width: 1.5,
+          ),
+        ),
+        child: Opacity(
+          opacity: reached
+              ? 1
+              : 0.6,
+          child: Text(
+            '$emoji $label',
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: _AddAssignmentPageState.darkColor,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final ProgressLevel level
+            in PointRules.levels)
+          chip(
+            level.emoji,
+            '${level.threshold}%',
+            progress >= level.threshold,
+          ),
+        chip(
+          '✅',
+          '100%',
+          progress >= 100,
+        ),
+      ],
     );
   }
 
@@ -179,35 +314,27 @@ extension _AddAssignmentProgress on _AddAssignmentPageState {
     final ProgressLevel? nextLevel =
         nextLevelToEarn(
       progress: progress,
-      rewardedLevels:
-          preview.rewardedLevels,
+      rewardedLevels: preview.rewardedLevels,
     );
 
     String title;
     String? message;
 
     if (preview.hasRewards) {
-      title =
-          'Save now to earn +${preview.total} points';
+      title = 'Save now to earn';
     } else if (preview.completionRewarded &&
         progress >= 100) {
-      title =
-          'All points for this assignment are earned ✅';
+      title = 'All points for this assignment are earned ✅';
     } else if (preview.completionRewarded) {
-      title =
-          'No new points for this update';
-
+      title = 'No new points for this update';
       message =
           'This assignment was already completed, so its points are already earned.';
     } else if (currentLevel != null) {
-      title =
-          'No new points for this update';
-
+      title = 'No new points for this update';
       message =
           'You already earned points for the ${currentLevel.name} level.';
     } else {
-      title =
-          'Move the slider to start earning points';
+      title = 'Move the slider to start earning points';
     }
 
     String? nextHint;
@@ -222,95 +349,131 @@ extension _AddAssignmentProgress on _AddAssignmentPageState {
           '+${PointRules.completeAssignment} points + time bonus';
     }
 
-    return Container(
-      width:
-          double.infinity,
+    // Dark card when there are points to earn,
+    // white card otherwise.
+    final bool dark =
+        preview.hasRewards;
 
-      padding:
-          const EdgeInsets.all(
-        14,
-      ),
+    final Color mainText =
+        dark
+            ? Colors.white
+            : _AddAssignmentPageState.darkColor;
 
-      decoration:
-          BoxDecoration(
-        color:
-            Colors.white,
+    final Color subText =
+        dark
+            ? const Color(0xFFB8BCC8)
+            : _AddAssignmentPageState.greyText;
 
-        borderRadius:
-            BorderRadius.circular(
-          14,
+    Widget note(
+      String text,
+    ) {
+      return Padding(
+        padding: const EdgeInsets.only(
+          top: 10,
         ),
-
-        border:
-            Border.all(
-          color:
-              preview.hasRewards
-                  ? _AddAssignmentPageState.yellowColor
-                  : const Color(
-                      0xFFEDE7D3,
-                    ),
-          width:
-              preview.hasRewards
-                  ? 1.5
-                  : 1,
+        child: Text(
+          text,
+          style: TextStyle(
+            fontSize: 12,
+            color: subText,
+            height: 1.4,
+          ),
         ),
-      ),
+      );
+    }
 
+    return AnimatedContainer(
+      duration: const Duration(
+        milliseconds: 220,
+      ),
+      width: double.infinity,
+      padding: const EdgeInsets.all(
+        16,
+      ),
+      decoration: BoxDecoration(
+        color: dark
+            ? _AddAssignmentPageState.darkColor
+            : Colors.white,
+        borderRadius: BorderRadius.circular(
+          18,
+        ),
+        border: Border.all(
+          color: dark
+              ? _AddAssignmentPageState.darkColor
+              : jimmyCardBorder,
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: dark
+                ? _AddAssignmentPageState.yellowColor
+                : jimmyCardBorder,
+            offset: const Offset(
+              0,
+              4,
+            ),
+          ),
+        ],
+      ),
       child: Column(
-        crossAxisAlignment:
-            CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Text(
-                preview.hasRewards
+                dark
                     ? '🎯'
                     : '💡',
-                style:
-                    const TextStyle(
-                  fontSize: 18,
+                style: const TextStyle(
+                  fontSize: 20,
                 ),
               ),
 
               const SizedBox(
-                width: 8,
+                width: 10,
               ),
 
               Expanded(
                 child: Text(
                   title,
-                  style:
-                      const TextStyle(
-                    fontWeight:
-                        FontWeight.w700,
-                    color:
-                        _AddAssignmentPageState.darkColor,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: mainText,
                   ),
                 ),
               ),
+
+              if (dark)
+                Text(
+                  '+${preview.total}',
+                  style: GoogleFonts.fredoka(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w700,
+                    color: _AddAssignmentPageState.yellowColor,
+                    height: 1,
+                  ),
+                ),
             ],
           ),
 
-          if (message != null) ...[
-            const SizedBox(
-              height: 6,
-            ),
-
-            Text(
-              message,
-              style:
-                  const TextStyle(
-                fontSize: 12,
-                color: _AddAssignmentPageState.greyText,
+          if (message != null)
+            Padding(
+              padding: const EdgeInsets.only(
+                top: 6,
+              ),
+              child: Text(
+                message,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: subText,
+                ),
               ),
             ),
-          ],
 
           if (preview.hasRewards) ...[
             const SizedBox(
-              height: 10,
+              height: 12,
             ),
-
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -318,32 +481,29 @@ extension _AddAssignmentProgress on _AddAssignmentPageState {
                 for (final PointReward reward
                     in preview.rewards)
                   Container(
-                    padding:
-                        const EdgeInsets
-                            .symmetric(
+                    padding: const EdgeInsets.symmetric(
                       horizontal: 10,
                       vertical: 6,
                     ),
-                    decoration:
-                        BoxDecoration(
-                      color:
-                          _AddAssignmentPageState.softYellow,
-                      borderRadius:
-                          BorderRadius
-                              .circular(
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(
+                        alpha: 0.08,
+                      ),
+                      borderRadius: BorderRadius.circular(
                         20,
+                      ),
+                      border: Border.all(
+                        color: _AddAssignmentPageState.yellowColor.withValues(
+                          alpha: 0.5,
+                        ),
                       ),
                     ),
                     child: Text(
-                      '${reward.emoji} ${reward.label}  +${reward.points}',
-                      style:
-                          const TextStyle(
+                      '${reward.emoji} ${reward.label} +${reward.points}',
+                      style: const TextStyle(
                         fontSize: 12,
-                        fontWeight:
-                            FontWeight
-                                .w600,
-                        color:
-                            _AddAssignmentPageState.darkColor,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
                       ),
                     ),
                   ),
@@ -351,72 +511,40 @@ extension _AddAssignmentProgress on _AddAssignmentPageState {
             ),
           ],
 
-          if (preview.completedLate) ...[
-            const SizedBox(
-              height: 10,
-            ),
-
-            const Text(
+          if (preview.completedLate)
+            note(
               '🐢 Completed after the deadline: no time bonus, '
               'but you still get the completion points.',
-              style:
-                  TextStyle(
-                fontSize: 12,
-                color: _AddAssignmentPageState.greyText,
-              ),
-            ),
-          ],
-
-          if (preview.bonusTooSoon) ...[
-            const SizedBox(
-              height: 10,
             ),
 
-            const Text(
+          if (preview.bonusTooSoon)
+            note(
               '📅 No time bonus when an assignment is completed on the '
               'same day it was added. Add assignments early and finish '
               'them on a later day to earn the bonus.',
-              style:
-                  TextStyle(
-                fontSize: 12,
-                color: _AddAssignmentPageState.greyText,
-              ),
-            ),
-          ],
-
-          if (preview.createLimitReached) ...[
-            const SizedBox(
-              height: 10,
             ),
 
-            const Text(
+          if (preview.createLimitReached)
+            note(
               '📝 You already got create points for '
               '${PointRules.maxCreateRewardsPerDay} new assignments today. '
               'This one still earns progress and completion points.',
-              style:
-                  TextStyle(
-                fontSize: 12,
-                color: _AddAssignmentPageState.greyText,
-              ),
-            ),
-          ],
-
-          if (nextHint != null) ...[
-            const SizedBox(
-              height: 10,
             ),
 
-            Text(
-              nextHint,
-              style:
-                  const TextStyle(
-                fontSize: 12,
-                color: _AddAssignmentPageState.greyText,
-                fontWeight:
-                    FontWeight.w600,
+          if (nextHint != null)
+            Padding(
+              padding: const EdgeInsets.only(
+                top: 10,
+              ),
+              child: Text(
+                '➡️ $nextHint',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: subText,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
-          ],
         ],
       ),
     );

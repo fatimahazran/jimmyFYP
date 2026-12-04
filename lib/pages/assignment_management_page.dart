@@ -12,6 +12,7 @@ import '../widgets/jimmy_top_bar.dart';
 
 import 'add_assignment_page.dart';
 import 'assignment_detail_page.dart';
+import '../widgets/hex_widgets.dart';
 
 part 'assignment_management/helpers.dart';
 part 'assignment_management/sidebar.dart';

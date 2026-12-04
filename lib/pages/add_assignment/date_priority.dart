@@ -456,6 +456,14 @@ extension _AddAssignmentDatePriority on _AddAssignmentPageState {
               width:
                   selected ? 2 : 1,
             ),
+              boxShadow: selected
+                  ? [
+                      BoxShadow(
+                        color: color,
+                        offset: const Offset(0, 3),
+                      ),
+                    ]
+                  : null,
           ),
 
           child: Row(
@@ -466,11 +474,7 @@ extension _AddAssignmentDatePriority on _AddAssignmentPageState {
                 width: 10,
                 height: 10,
                 decoration:
-                    BoxDecoration(
-                  color: color,
-                  shape:
-                      BoxShape.circle,
-                ),
+                    ShapeDecoration(color: color, shape: const HexagonBorder(),),
               ),
 
               const SizedBox(

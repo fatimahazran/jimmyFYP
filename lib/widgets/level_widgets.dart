@@ -1,8 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../data/level_rules.dart';
+import 'auth_widgets.dart';
+import 'hex_widgets.dart';
 
 // =========================================================
 // LEVEL WIDGETS
@@ -24,9 +27,6 @@ const Color _yellowColor =
 
 const Color _softYellow =
     Color.fromARGB(255, 255, 244, 197);
-
-const Color _lightGrey =
-    Color(0xFFF8F6EE);
 
 // =========================================================
 // DASHBOARD LEVEL CARD
@@ -85,11 +85,7 @@ class LevelProgressCard extends StatelessWidget {
                       alignment:
                           Alignment.center,
                       decoration:
-                          const BoxDecoration(
-                        color: _yellowColor,
-                        shape:
-                            BoxShape.circle,
-                      ),
+                          const ShapeDecoration(color: _yellowColor, shape: HexagonBorder(),),
                       child: Text(
                         info.current.emoji,
                         style:
@@ -244,6 +240,17 @@ class LevelProgressCard extends StatelessWidget {
 // =========================================================
 // ALL LEVELS DIALOG
 // =========================================================
+//
+// Dark hive header (current level + progress),
+// then a "hive path" of all levels joined by a line.
+// Levels are hexagons, like cells in a bee hive.
+// =========================================================
+
+const Color _cream =
+    Color(0xFFFFF9EC);
+
+const Color _honeyBorder =
+    Color(0xFFEDE3C8);
 
 Future<void> showLevelsDialog(
   BuildContext context,
@@ -258,107 +265,71 @@ Future<void> showLevelsDialog(
     context: context,
     builder: (context) {
       return Dialog(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
-        shape:
-            RoundedRectangleBorder(
-          borderRadius:
-              BorderRadius.circular(
-            22,
+        backgroundColor: _cream,
+        surfaceTintColor: _cream,
+        clipBehavior: Clip.antiAlias,
+        insetPadding: const EdgeInsets.all(
+          20,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(
+            28,
           ),
         ),
         child: ConstrainedBox(
-          constraints:
-              const BoxConstraints(
-            maxWidth: 440,
-            maxHeight: 640,
+          constraints: const BoxConstraints(
+            maxWidth: 460,
+            maxHeight: 700,
           ),
           child: Column(
-            mainAxisSize:
-                MainAxisSize.min,
-            crossAxisAlignment:
-                CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Padding(
-                padding:
-                    const EdgeInsets.fromLTRB(
-                  24,
-                  20,
-                  12,
-                  4,
-                ),
-                child: Row(
-                  children: [
-                    const Expanded(
-                      child: Text(
-                        'Levels',
-                        style: TextStyle(
-                          fontSize: 21,
-                          fontWeight:
-                              FontWeight.w800,
-                          color: _darkColor,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Close',
-                      onPressed: () {
-                        Navigator.pop(
-                          context,
-                        );
-                      },
-                      icon: const Icon(
-                        Icons.close,
-                        color: _darkColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(
-                  horizontal: 24,
-                ),
-                child: Text(
-                  'You have ${info.points} points. '
-                  'Earn points by making progress and finishing assignments on time.',
-                  style:
-                      const TextStyle(
-                    fontSize: 13,
-                    color: _greyText,
-                    height: 1.4,
-                  ),
-                ),
-              ),
-
-              const SizedBox(
-                height: 14,
+              _levelsHeader(
+                context,
+                info,
               ),
 
               Flexible(
-                child: ListView(
-                  shrinkWrap: true,
-                  padding:
-                      const EdgeInsets.fromLTRB(
-                    16,
-                    0,
-                    16,
-                    16,
-                  ),
+                child: Stack(
                   children: [
-                    for (final JimmyLevel level
-                        in jimmyLevels)
-                      _levelRow(
-                        level: level,
-                        unlocked:
-                            info.points >=
-                                level.minPoints,
-                        isCurrent:
-                            level.level ==
-                                info.current.level,
+                    const Positioned.fill(
+                      child: CustomPaint(
+                        painter: AuthDotsPainter(),
                       ),
+                    ),
+
+                    ListView.builder(
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.fromLTRB(
+                        18,
+                        18,
+                        18,
+                        22,
+                      ),
+                      itemCount: jimmyLevels.length,
+                      itemBuilder: (
+                        context,
+                        index,
+                      ) {
+                        final JimmyLevel level =
+                            jimmyLevels[index];
+
+                        final bool hasNext =
+                            index + 1 < jimmyLevels.length;
+
+                        return _levelRow(
+                          level: level,
+                          points: info.points,
+                          unlocked: info.points >= level.minPoints,
+                          isCurrent: level.level == info.current.level,
+                          isFirst: index == 0,
+                          isLast: !hasNext,
+                          nextUnlocked: hasNext &&
+                              info.points >=
+                                  jimmyLevels[index + 1].minPoints,
+                        );
+                      },
+                    ),
                   ],
                 ),
               ),
@@ -370,128 +341,370 @@ Future<void> showLevelsDialog(
   );
 }
 
-Widget _levelRow({
-  required JimmyLevel level,
-  required bool unlocked,
-  required bool isCurrent,
-}) {
+Widget _levelsHeader(
+  BuildContext context,
+  LevelInfo info,
+) {
   return Container(
-    margin:
-        const EdgeInsets.only(
-      bottom: 6,
-    ),
-    padding:
-        const EdgeInsets.symmetric(
-      horizontal: 12,
-      vertical: 10,
-    ),
-    decoration:
-        BoxDecoration(
-      color: isCurrent
-          ? _softYellow
-          : Colors.transparent,
-      borderRadius:
-          BorderRadius.circular(
-        14,
-      ),
-      border: Border.all(
-        color: isCurrent
-            ? _yellowColor
-            : const Color(
-                0xFFEFEBE0,
-              ),
-        width: isCurrent ? 2 : 1,
+    width: double.infinity,
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Color(0xFF232838),
+          Color(0xFF12141D),
+        ],
       ),
     ),
-    child: Row(
+    child: Stack(
       children: [
-        Container(
-          width: 40,
-          height: 40,
-          alignment: Alignment.center,
-          decoration:
-              BoxDecoration(
-            color: unlocked
-                ? _yellowColor
-                : _lightGrey,
-            shape: BoxShape.circle,
-          ),
-          child: Opacity(
-            opacity: unlocked ? 1 : 0.4,
-            child: Text(
-              level.emoji,
-              style:
-                  const TextStyle(
-                fontSize: 19,
-              ),
-            ),
+        const Positioned.fill(
+          child: CustomPaint(
+            painter: HoneycombPainter(),
           ),
         ),
 
-        const SizedBox(
-          width: 12,
-        ),
-
-        Expanded(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            22,
+            18,
+            10,
+            22,
+          ),
           child: Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                level.title,
-                style: TextStyle(
-                  fontWeight:
-                      FontWeight.w700,
-                  color: unlocked
-                      ? _darkColor
-                      : _greyText,
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Levels',
+                      style: GoogleFonts.fredoka(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Close',
+                    onPressed: () {
+                      Navigator.pop(
+                        context,
+                      );
+                    },
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(
+                height: 8,
+              ),
+
+              Padding(
+                padding: const EdgeInsets.only(
+                  right: 12,
+                ),
+                child: Row(
+                  children: [
+                    FloatingBee(
+                      child: HexBadge(
+                        size: 66,
+                        color: _yellowColor,
+                        glowColor: _yellowColor.withValues(
+                          alpha: 0.45,
+                        ),
+                        child: Text(
+                          info.current.emoji,
+                          style: const TextStyle(
+                            fontSize: 30,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(
+                      width: 14,
+                    ),
+
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'You are Level ${info.current.level}',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFFB8BCC8),
+                            ),
+                          ),
+                          Text(
+                            info.current.name,
+                            style: GoogleFonts.fredoka(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                              color: _yellowColor,
+                              height: 1.1,
+                            ),
+                          ),
+                          const SizedBox(
+                            height: 8,
+                          ),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(
+                              20,
+                            ),
+                            child: TweenAnimationBuilder<double>(
+                              tween: Tween(
+                                begin: 0,
+                                end: info.progress,
+                              ),
+                              duration: const Duration(
+                                milliseconds: 1000,
+                              ),
+                              curve: Curves.easeOutCubic,
+                              builder: (context, value, _) {
+                                return LinearProgressIndicator(
+                                  value: value,
+                                  minHeight: 8,
+                                  backgroundColor: Colors.white.withValues(
+                                    alpha: 0.12,
+                                  ),
+                                  color: _yellowColor,
+                                );
+                              },
+                            ),
+                          ),
+                          const SizedBox(
+                            height: 6,
+                          ),
+                          Text(
+                            info.isMaxLevel
+                                ? '${info.points} points • Highest level reached 👑'
+                                : '${info.points} points • ${info.pointsToNext} to ${info.next!.emoji} ${info.next!.name}',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFFD4D7E0),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              Text(
-                '${level.minPoints} points',
-                style:
-                    const TextStyle(
-                  fontSize: 12,
-                  color: _greyText,
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// One level on the hive path:
+///   [line] hexagon [line]   Level name / points   status
+Widget _levelRow({
+  required JimmyLevel level,
+  required int points,
+  required bool unlocked,
+  required bool isCurrent,
+  required bool isFirst,
+  required bool isLast,
+  required bool nextUnlocked,
+}) {
+  final Color lineDone =
+      _yellowColor;
+
+  const Color lineTodo =
+      _honeyBorder;
+
+  final int toGo =
+      level.minPoints - points;
+
+  return IntrinsicHeight(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // ---------- Path + hexagon ----------
+        SizedBox(
+          width: 56,
+          child: Column(
+            children: [
+              Expanded(
+                child: Container(
+                  width: 4,
+                  color: isFirst
+                      ? Colors.transparent
+                      : unlocked
+                          ? lineDone
+                          : lineTodo,
+                ),
+              ),
+              HexBadge(
+                size: isCurrent
+                    ? 52
+                    : 44,
+                color: unlocked
+                    ? _yellowColor
+                    : Colors.white,
+                borderColor: isCurrent
+                    ? _darkColor
+                    : unlocked
+                        ? const Color(0xFFC98B1C)
+                        : _honeyBorder,
+                borderWidth: isCurrent
+                    ? 2.5
+                    : 1.5,
+                shadowColor: isCurrent
+                    ? _darkColor
+                    : null,
+                child: Opacity(
+                  opacity: unlocked
+                      ? 1
+                      : 0.35,
+                  child: Text(
+                    level.emoji,
+                    style: TextStyle(
+                      fontSize: isCurrent
+                          ? 24
+                          : 20,
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Container(
+                  width: 4,
+                  color: isLast
+                      ? Colors.transparent
+                      : nextUnlocked
+                          ? lineDone
+                          : lineTodo,
                 ),
               ),
             ],
           ),
         ),
 
-        if (isCurrent)
-          Container(
-            padding:
-                const EdgeInsets.symmetric(
-              horizontal: 9,
-              vertical: 4,
+        const SizedBox(
+          width: 10,
+        ),
+
+        // ---------- Card ----------
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: 5,
             ),
-            decoration:
-                BoxDecoration(
-              color: _darkColor,
-              borderRadius:
-                  BorderRadius.circular(
-                20,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 11,
               ),
-            ),
-            child: const Text(
-              'You',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 11,
-                fontWeight:
-                    FontWeight.w700,
+              decoration: BoxDecoration(
+                color: isCurrent
+                    ? _softYellow
+                    : Colors.white,
+                borderRadius: BorderRadius.circular(
+                  16,
+                ),
+                border: Border.all(
+                  color: isCurrent
+                      ? _darkColor
+                      : _honeyBorder,
+                  width: 1.5,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: isCurrent
+                        ? _darkColor
+                        : _honeyBorder,
+                    offset: const Offset(
+                      0,
+                      4,
+                    ),
+                  ),
+                ],
               ),
-            ),
-          )
-        else
-          Text(
-            unlocked ? '✅' : '🔒',
-            style:
-                const TextStyle(
-              fontSize: 16,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'LEVEL ${level.level}',
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.8,
+                            color: Color(0xFFC98B1C),
+                          ),
+                        ),
+                        Text(
+                          level.name,
+                          style: GoogleFonts.fredoka(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            color: unlocked
+                                ? _darkColor
+                                : _greyText,
+                          ),
+                        ),
+                        Text(
+                          unlocked || level.minPoints == 0
+                              ? '${level.minPoints} points'
+                              : '${level.minPoints} points • $toGo to go',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: _greyText,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  if (isCurrent)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _darkColor,
+                        borderRadius: BorderRadius.circular(
+                          20,
+                        ),
+                      ),
+                      child: const Text(
+                        '🐝 YOU',
+                        style: TextStyle(
+                          color: _yellowColor,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    )
+                  else
+                    Text(
+                      unlocked
+                          ? '✅'
+                          : '🔒',
+                      style: const TextStyle(
+                        fontSize: 17,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
+        ),
       ],
     ),
   );
@@ -614,10 +827,7 @@ class _LevelUpDialogState extends State<_LevelUpDialog>
                       width: 104,
                       height: 104,
                       alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: _yellowColor,
-                        shape: BoxShape.circle,
-                        boxShadow: [
+                      decoration: ShapeDecoration(color: _yellowColor, shadows: [
                           BoxShadow(
                             color: _yellowColor.withValues(
                               alpha: 0.55,
@@ -625,8 +835,7 @@ class _LevelUpDialogState extends State<_LevelUpDialog>
                             blurRadius: 28,
                             spreadRadius: 4,
                           ),
-                        ],
-                      ),
+                        ], shape: const HexagonBorder(),),
                       child: Text(
                         level.emoji,
                         style: const TextStyle(

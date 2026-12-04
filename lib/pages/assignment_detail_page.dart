@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../widgets/auth_widgets.dart';
+import '../widgets/jimmy_card.dart';
 import '../widgets/jimmy_top_bar.dart';
 
 import 'add_assignment_page.dart';
+import '../widgets/hex_widgets.dart';
 
 class AssignmentDetailPage extends StatelessWidget {
   final String assignmentId;
@@ -16,7 +20,7 @@ class AssignmentDetailPage extends StatelessWidget {
   });
 
   static const Color backgroundColor =
-      Color.fromARGB(255, 255, 237, 182);
+      Color(0xFFFFF9EC);
 
   static const Color darkColor =
       Color(0xFF161925);
@@ -166,7 +170,16 @@ class AssignmentDetailPage extends StatelessWidget {
       backgroundColor:
           backgroundColor,
 
-      body: Column(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Positioned.fill(
+            child: CustomPaint(
+              painter: AuthDotsPainter(),
+            ),
+          ),
+
+          Column(
         children: [
           // Shared top bar (lib/widgets/jimmy_top_bar.dart)
           const JimmyTopBar(
@@ -422,6 +435,8 @@ class AssignmentDetailPage extends StatelessWidget {
           ),
         ],
       ),
+        ],
+      ),
     );
   }
 
@@ -579,6 +594,10 @@ class AssignmentDetailPage extends StatelessWidget {
           horizontal: 22,
           vertical: 16,
         ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: darkColor, width: 1.5),
+              ),
       ),
     );
 
@@ -592,28 +611,7 @@ class AssignmentDetailPage extends StatelessWidget {
       ),
 
       decoration:
-          BoxDecoration(
-        color: Colors.white,
-        borderRadius:
-            BorderRadius.circular(
-          24,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color:
-                Colors.black
-                    .withValues(
-              alpha: 0.04,
-            ),
-            blurRadius: 15,
-            offset:
-                const Offset(
-              0,
-              5,
-            ),
-          ),
-        ],
-      ),
+          jimmyCardDecoration(),
 
       child: LayoutBuilder(
         builder: (
@@ -672,12 +670,7 @@ class AssignmentDetailPage extends StatelessWidget {
               Text(
                 title,
                 style:
-                    const TextStyle(
-                  fontSize: 30,
-                  fontWeight:
-                      FontWeight.w800,
-                  color: darkColor,
-                ),
+                    GoogleFonts.fredoka(fontSize: 34, fontWeight: FontWeight.w700, color: darkColor),
               ),
 
               const SizedBox(
@@ -692,15 +685,13 @@ class AssignmentDetailPage extends StatelessWidget {
                         LinearProgressIndicator(
                       value:
                           progress / 100,
-                      minHeight: 14,
+                      minHeight: 16,
                       borderRadius:
                           BorderRadius.circular(
                         20,
                       ),
                       backgroundColor:
-                          const Color(
-                        0xFFEAE7DF,
-                      ),
+                          const Color(0xFFF3EDDC),
                       color:
                           progress >= 100
                               ? Colors.green
@@ -715,12 +706,7 @@ class AssignmentDetailPage extends StatelessWidget {
                   Text(
                     '$progress%',
                     style:
-                        const TextStyle(
-                      fontSize: 22,
-                      fontWeight:
-                          FontWeight.w800,
-                      color: darkColor,
-                    ),
+                        GoogleFonts.fredoka(fontSize: 26, fontWeight: FontWeight.w700, color: darkColor),
                   ),
                 ],
               ),
@@ -873,12 +859,7 @@ class AssignmentDetailPage extends StatelessWidget {
             BorderRadius.circular(
           16,
         ),
-        border: Border.all(
-          color:
-              const Color(
-            0xFFF1EBD6,
-          ),
-        ),
+        border: Border.all(color: jimmyCardBorder, width: 1.5),
       ),
 
       child: Column(
@@ -903,12 +884,7 @@ class AssignmentDetailPage extends StatelessWidget {
           Text(
             value,
             style:
-                const TextStyle(
-              fontSize: 16,
-              fontWeight:
-                  FontWeight.w800,
-              color: darkColor,
-            ),
+                GoogleFonts.fredoka(fontSize: 18, fontWeight: FontWeight.w700, color: darkColor),
           ),
 
           const SizedBox(
@@ -947,13 +923,7 @@ class AssignmentDetailPage extends StatelessWidget {
       ),
 
       decoration:
-          BoxDecoration(
-        color: Colors.white,
-        borderRadius:
-            BorderRadius.circular(
-          22,
-        ),
-      ),
+          jimmyCardDecoration(),
 
       child: Column(
         crossAxisAlignment:
@@ -990,12 +960,7 @@ class AssignmentDetailPage extends StatelessWidget {
               Text(
                 title,
                 style:
-                    const TextStyle(
-                  fontSize: 17,
-                  fontWeight:
-                      FontWeight.w800,
-                  color: darkColor,
-                ),
+                    GoogleFonts.fredoka(fontSize: 19, fontWeight: FontWeight.w700, color: darkColor),
               ),
             ],
           ),
@@ -1025,15 +990,7 @@ class AssignmentDetailPage extends StatelessWidget {
       ),
 
       decoration:
-          BoxDecoration(
-        color:
-            Colors.white,
-
-        borderRadius:
-            BorderRadius.circular(
-          24,
-        ),
-      ),
+          jimmyCardDecoration(),
 
       child:
           Column(
@@ -1068,7 +1025,7 @@ class AssignmentDetailPage extends StatelessWidget {
                 width: 12,
               ),
 
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment:
                       CrossAxisAlignment
@@ -1076,12 +1033,7 @@ class AssignmentDetailPage extends StatelessWidget {
                   children: [
                     Text(
                       'Progress History',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight:
-                            FontWeight.w800,
-                        color: darkColor,
-                      ),
+                      style: GoogleFonts.fredoka(fontSize: 19, fontWeight: FontWeight.w700, color: darkColor),
                     ),
                     Text(
                       'Every update you saved, newest first.',
@@ -1298,18 +1250,13 @@ class AssignmentDetailPage extends StatelessWidget {
                     50,
 
                 decoration:
-                    BoxDecoration(
-                  color:
+                    ShapeDecoration(color:
                       progress >=
                               100
                           ? const Color(
                               0xFFD6F5E6,
                             )
-                          : yellowColor,
-
-                  shape:
-                      BoxShape.circle,
-                ),
+                          : yellowColor, shape: const HexagonBorder(),),
 
                 alignment:
                     Alignment.center,

@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../data/achievements.dart';
 import '../data/user_stats.dart';
 import '../widgets/achievement_widgets.dart';
+import '../widgets/auth_widgets.dart';
+import '../widgets/jimmy_card.dart';
 import '../widgets/jimmy_top_bar.dart';
+import '../widgets/hex_widgets.dart';
 
 // =========================================================
 // ACHIEVEMENT LIBRARY PAGE
@@ -39,7 +43,7 @@ class AchievementLibraryPage extends StatefulWidget {
 class _AchievementLibraryPageState
     extends State<AchievementLibraryPage> {
   static const Color backgroundColor =
-      Color.fromARGB(255, 255, 237, 182);
+      Color(0xFFFFF9EC);
 
   static const Color darkColor =
       Color(0xFF161925);
@@ -85,7 +89,16 @@ class _AchievementLibraryPageState
     return Scaffold(
       backgroundColor: backgroundColor,
 
-      body: Column(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Positioned.fill(
+            child: CustomPaint(
+              painter: AuthDotsPainter(),
+            ),
+          ),
+
+          Column(
         children: [
           const JimmyTopBar(
             current: JimmyNavPage.achievements,
@@ -120,6 +133,8 @@ class _AchievementLibraryPageState
               },
             ),
           ),
+        ],
+      ),
         ],
       ),
     );
@@ -168,26 +183,53 @@ class _AchievementLibraryPageState
             crossAxisAlignment:
                 CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Achievement Library',
-                style: TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.w800,
-                  color: darkColor,
-                ),
-              ),
+              Row(
+                children: [
+                  const HexBadge(
+                    size: 60,
+                    color: yellowColor,
+                    borderColor: darkColor,
+                    shadowColor: darkColor,
+                    child: Text(
+                      '🏆',
+                      style: TextStyle(
+                        fontSize: 26,
+                      ),
+                    ),
+                  ),
 
-              const SizedBox(
-                height: 6,
-              ),
+                  const SizedBox(
+                    width: 16,
+                  ),
 
-              const Text(
-                'Collect badges, earn titles and share your wins. '
-                'Rarer badges are harder to get!',
-                style: TextStyle(
-                  color: greyText,
-                  fontSize: 15,
-                ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Achievement Library',
+                          style: GoogleFonts.fredoka(
+                            fontSize: 36,
+                            fontWeight: FontWeight.w700,
+                            color: darkColor,
+                            height: 1.1,
+                          ),
+                        ),
+                        const SizedBox(
+                          height: 4,
+                        ),
+                        const Text(
+                          'Collect badges, earn titles and share your wins. '
+                          'Rarer badges are harder to get!',
+                          style: TextStyle(
+                            color: greyText,
+                            fontSize: 15,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
 
               const SizedBox(
@@ -334,52 +376,42 @@ class _AchievementLibraryPageState
       padding: const EdgeInsets.all(
         24,
       ),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: darkColor,
         borderRadius: BorderRadius.circular(
           26,
         ),
+        boxShadow: const [BoxShadow(color: yellowColor, offset: Offset(0, 6))],
       ),
-      child: Column(
+      child: Stack(
+        children: [
+          const Positioned.fill(
+            child: CustomPaint(
+              painter: HoneycombPainter(),
+            ),
+          ),
+
+          Column(
         crossAxisAlignment:
             CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              SizedBox(
-                width: 96,
-                height: 96,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    SizedBox(
-                      width: 96,
-                      height: 96,
-                      child: CircularProgressIndicator(
-                        value: percent,
-                        strokeWidth: 9,
-                        backgroundColor: Colors.white
-                            .withValues(
-                          alpha: 0.1,
-                        ),
-                        valueColor:
-                            const AlwaysStoppedAnimation<
-                                Color>(
-                          yellowColor,
-                        ),
-                      ),
-                    ),
-                    Text(
+              HexProgress(
+                    value: percent,
+                    size: 92,
+                    strokeWidth: 9,
+                    color: yellowColor,
+                    child: Text(
                       '${(percent * 100).round()}%',
-                      style: const TextStyle(
+                      style: GoogleFonts.fredoka(
                         color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                  ],
-                ),
-              ),
+                  ),
 
               const SizedBox(
                 width: 20,
@@ -392,11 +424,11 @@ class _AchievementLibraryPageState
                   children: [
                     Text(
                       '$unlocked of $total unlocked',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                      ),
+                      style: GoogleFonts.fredoka(
+                          color: Colors.white,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w700,
+                        ),
                     ),
 
                     const SizedBox(
@@ -512,6 +544,8 @@ class _AchievementLibraryPageState
           ),
         ],
       ),
+        ],
+      ),
     );
   }
 
@@ -584,26 +618,18 @@ class _AchievementLibraryPageState
       padding: const EdgeInsets.all(
         22,
       ),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(
-          26,
-        ),
-      ),
+      decoration: jimmyCardDecoration(),
       child: Column(
         crossAxisAlignment:
             CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Expanded(
-                child: Text(
-                  '⭐ My showcase',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: darkColor,
-                  ),
+              Expanded(
+                child: jimmySectionTitle(
+                  emoji: '⭐',
+                  title: 'My showcase',
+                  size: 19,
                 ),
               ),
               TextButton.icon(
@@ -671,20 +697,14 @@ class _AchievementLibraryPageState
     if (achievement == null) {
       return InkWell(
         onTap: onEmptyTap,
-        borderRadius: BorderRadius.circular(
-          40,
-        ),
+        customBorder: const HexagonBorder(),
         child: Container(
           width: 72,
           height: 72,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: const Color(0xFFF8F6EE),
-            border: Border.all(
+          decoration: ShapeDecoration(color: const Color(0xFFF8F6EE), shape: HexagonBorder(side: BorderSide(
               color: const Color(0xFFEDE7D3),
               width: 2,
-            ),
-          ),
+            )),),
           child: const Icon(
             Icons.add_rounded,
             color: greyText,
@@ -835,11 +855,26 @@ class _AchievementLibraryPageState
         children: [
           Row(
             children: [
+              HexBadge(
+                size: 40,
+                color: softYellow,
+                borderColor: jimmyCardBorder,
+                borderWidth: 1.5,
+                child: Text(
+                  category.emoji,
+                  style: const TextStyle(
+                    fontSize: 18,
+                  ),
+                ),
+              ),
+              const SizedBox(
+                width: 10,
+              ),
               Text(
-                '${category.emoji}  ${category.title}',
-                style: const TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w800,
+                category.title,
+                style: GoogleFonts.fredoka(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
                   color: darkColor,
                 ),
               ),
@@ -933,7 +968,26 @@ class _AchievementLibraryPageState
     final bool hidden =
         item.isHidden;
 
-    return Material(
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(
+          20,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: item.unlocked
+                ? rarity.color.withValues(
+                    alpha: 0.55,
+                  )
+                : jimmyCardBorder,
+            offset: const Offset(
+              0,
+              5,
+            ),
+          ),
+        ],
+      ),
+      child: Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(
         20,
@@ -958,11 +1012,11 @@ class _AchievementLibraryPageState
               20,
             ),
             border: Border.all(
-              color: item.unlocked
-                  ? rarity.color
-                  : const Color(0xFFEDE7D3),
-              width: item.unlocked ? 2 : 1,
-            ),
+            color: item.unlocked
+                ? rarity.color
+                : jimmyCardBorder,
+            width: item.unlocked ? 2 : 1.5,
+          ),
           ),
           child: Column(
             crossAxisAlignment:
@@ -993,9 +1047,9 @@ class _AchievementLibraryPageState
                 hidden
                     ? 'Hidden achievement'
                     : achievement.name,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 15,
+                style: GoogleFonts.fredoka(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 17,
                   color: darkColor,
                 ),
               ),
@@ -1080,6 +1134,7 @@ class _AchievementLibraryPageState
                       style: TextButton.styleFrom(
                         foregroundColor: darkColor,
                         backgroundColor: softYellow,
+                    side: const BorderSide(color: darkColor, width: 1.2),
                         visualDensity:
                             VisualDensity.compact,
                         padding:
@@ -1143,6 +1198,7 @@ class _AchievementLibraryPageState
           ),
         ),
       ),
+    ),
     );
   }
 

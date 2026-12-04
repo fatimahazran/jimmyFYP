@@ -174,13 +174,8 @@ extension _DashboardAssignments on _DashboardPageState {
                   70,
 
               decoration:
-                  const BoxDecoration(
-                color:
-                    _DashboardPageState.yellowColor,
-
-                shape:
-                    BoxShape.circle,
-              ),
+                  const ShapeDecoration(color:
+                    _DashboardPageState.yellowColor, shape: HexagonBorder(),),
 
               child:
                   const Icon(

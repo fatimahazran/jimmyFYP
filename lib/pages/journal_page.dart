@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -6,8 +7,11 @@ import '../data/leaderboard_service.dart';
 import '../data/motivation.dart';
 import '../data/user_stats.dart';
 import '../widgets/daily_checkin_card.dart';
+import '../widgets/auth_widgets.dart';
+import '../widgets/jimmy_card.dart';
 import '../widgets/jimmy_top_bar.dart';
 import 'leaderboard_page.dart';
+import '../widgets/hex_widgets.dart';
 
 // =========================================================
 // MY JOURNAL PAGE (private)
@@ -35,7 +39,7 @@ class JournalPage extends StatefulWidget {
 class _JournalPageState
     extends State<JournalPage> {
   static const Color backgroundColor =
-      Color.fromARGB(255, 255, 237, 182);
+      Color(0xFFFFF9EC);
 
   static const Color darkColor =
       Color(0xFF161925);
@@ -124,7 +128,16 @@ class _JournalPageState
       backgroundColor:
           backgroundColor,
 
-      body: Column(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Positioned.fill(
+            child: CustomPaint(
+              painter: AuthDotsPainter(),
+            ),
+          ),
+
+          Column(
         children: [
           const JimmyTopBar(
             current: JimmyNavPage.journal,
@@ -199,6 +212,8 @@ class _JournalPageState
           ),
         ],
       ),
+        ],
+      ),
     );
   }
 
@@ -224,41 +239,15 @@ class _JournalPageState
             crossAxisAlignment:
                 CrossAxisAlignment.start,
             children: [
-              const Text(
-                'My Journal',
-                style: TextStyle(
-                  fontSize: 32,
-                  fontWeight:
-                      FontWeight.w800,
-                  color: darkColor,
-                ),
+              _buildJournalHeader(
+                docs.length,
               ),
 
               const SizedBox(
-                height: 6,
+                height: 18,
               ),
 
-              const Row(
-                children: [
-                  Icon(
-                    Icons.lock_outline,
-                    size: 16,
-                    color: greyText,
-                  ),
-                  SizedBox(
-                    width: 6,
-                  ),
-                  Expanded(
-                    child: Text(
-                      'Your daily check-ins. Only you can see your journal.',
-                      style: TextStyle(
-                        color: greyText,
-                        fontSize: 15,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              _buildJournalGuide(),
 
               const SizedBox(
                 height: 22,
@@ -293,6 +282,7 @@ class _JournalPageState
                     ),
                     border: Border.all(
                       color: yellowColor,
+                      width: 1.5,
                     ),
                   ),
                   child: Text(
@@ -317,13 +307,7 @@ class _JournalPageState
                     30,
                   ),
                   decoration:
-                      BoxDecoration(
-                    color: Colors.white,
-                    borderRadius:
-                        BorderRadius.circular(
-                      22,
-                    ),
-                  ),
+                      jimmyCardDecoration(),
                   child: const Column(
                     children: [
                       Text(
@@ -379,6 +363,363 @@ class _JournalPageState
   }
 
   // ---------------------------------------------------------
+  // HEADER (dark hive banner)
+  // ---------------------------------------------------------
+
+  Widget _buildJournalHeader(
+    int entryCount,
+  ) {
+    return Container(
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(
+          28,
+        ),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF232838),
+            Color(0xFF12141D),
+          ],
+        ),
+      ),
+      child: Stack(
+        children: [
+          const Positioned.fill(
+            child: CustomPaint(
+              painter: HoneycombPainter(),
+            ),
+          ),
+
+          LayoutBuilder(
+            builder: (
+              context,
+              constraints,
+            ) {
+              final bool small =
+                  constraints.maxWidth < 560;
+
+              final Widget text = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: yellowColor.withValues(
+                        alpha: 0.1,
+                      ),
+                      borderRadius: BorderRadius.circular(
+                        20,
+                      ),
+                      border: Border.all(
+                        color: yellowColor.withValues(
+                          alpha: 0.4,
+                        ),
+                      ),
+                    ),
+                    child: const Text(
+                      '🔒 Private • only you can see this',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 14,
+                  ),
+
+                  Text(
+                    'My Journal',
+                    style: GoogleFonts.fredoka(
+                      fontSize: small ? 32 : 38,
+                      fontWeight: FontWeight.w700,
+                      height: 1.1,
+                      color: Colors.white,
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 8,
+                  ),
+
+                  Text(
+                    entryCount == 0
+                        ? 'Your daily check-ins will be collected here, one page per day.'
+                        : 'You have $entryCount check-in${entryCount == 1 ? '' : 's'} saved. '
+                            'Look back at how your days went.',
+                    style: const TextStyle(
+                      fontSize: 15,
+                      height: 1.5,
+                      color: Color(0xFFD4D7E0),
+                    ),
+                  ),
+                ],
+              );
+
+              return Padding(
+                padding: EdgeInsets.all(
+                  small ? 22 : 30,
+                ),
+                child: small
+                    ? text
+                    : Row(
+                        children: [
+                          Expanded(
+                            child: text,
+                          ),
+
+                          const SizedBox(
+                            width: 20,
+                          ),
+
+                          FloatingBee(
+                            child: Container(
+                              width: 92,
+                              height: 92,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: yellowColor,
+                                borderRadius: BorderRadius.circular(
+                                  26,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: yellowColor.withValues(
+                                      alpha: 0.35,
+                                    ),
+                                    blurRadius: 24,
+                                    spreadRadius: 2,
+                                  ),
+                                ],
+                              ),
+                              child: const Text(
+                                '📔',
+                                style: TextStyle(
+                                  fontSize: 46,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------
+  // WHAT IS THIS PAGE FOR? (guide card)
+  // ---------------------------------------------------------
+
+  Widget _buildJournalGuide() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(
+        22,
+      ),
+      decoration: jimmyCardDecoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          jimmySectionTitle(
+            emoji: '📖',
+            title: 'What is My Journal?',
+            subtitle: 'A private diary of how you feel while working on your assignments.',
+            size: 20,
+          ),
+
+          const SizedBox(
+            height: 18,
+          ),
+
+          LayoutBuilder(
+            builder: (
+              context,
+              constraints,
+            ) {
+              final int columns =
+                  constraints.maxWidth >= 640
+                      ? 2
+                      : 1;
+
+              final double tileWidth =
+                  (constraints.maxWidth - (columns - 1) * 12) /
+                      columns;
+
+              final List<Widget> tiles = [
+                _guideTile(
+                  '1',
+                  '📝',
+                  'Check in daily',
+                  'Answer the Daily check-in on your Dashboard: '
+                      'pick your mood, answer the quick questions and '
+                      'write a note if you want.',
+                ),
+                _guideTile(
+                  '2',
+                  '📔',
+                  'Saved here automatically',
+                  'Each check-in becomes one journal entry for that day. '
+                      'Newest entries are at the top.',
+                ),
+                _guideTile(
+                  '3',
+                  '😊',
+                  'See your mood week',
+                  'The 7-day strip shows your mood each day, so you '
+                      'can notice stressful weeks early.',
+                ),
+                _guideTile(
+                  '4',
+                  '🏅',
+                  'Private, with an optional share',
+                  'Only you can read your journal. If you are in the '
+                      'Top $leaderboardSize, you may share one short line on '
+                      'the leaderboard.',
+                ),
+              ];
+
+              return Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  for (final Widget tile in tiles)
+                    SizedBox(
+                      width: tileWidth,
+                      child: tile,
+                    ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _guideTile(
+    String number,
+    String emoji,
+    String title,
+    String text,
+  ) {
+    return Container(
+      padding: const EdgeInsets.all(
+        14,
+      ),
+      decoration: BoxDecoration(
+        color: const Color(
+          0xFFFFFBEC,
+        ),
+        borderRadius: BorderRadius.circular(
+          16,
+        ),
+        border: Border.all(
+          color: jimmyCardBorder,
+          width: 1.5,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 44,
+            height: 44,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(
+                      12,
+                    ),
+                    border: Border.all(
+                      color: jimmyCardBorder,
+                    ),
+                  ),
+                  child: Text(
+                    emoji,
+                    style: const TextStyle(
+                      fontSize: 19,
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    width: 19,
+                    height: 19,
+                    alignment: Alignment.center,
+                    decoration: ShapeDecoration(color: darkColor, shape: HexagonBorder(side: BorderSide(
+                        color: Colors.white,
+                        width: 1.5,
+                      )),),
+                    child: Text(
+                      number,
+                      style: const TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        color: yellowColor,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(
+            width: 12,
+          ),
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: GoogleFonts.fredoka(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: darkColor,
+                  ),
+                ),
+                const SizedBox(
+                  height: 3,
+                ),
+                Text(
+                  text,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    color: greyText,
+                    height: 1.45,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------
   // LAST 7 DAYS MOOD STRIP
   // ---------------------------------------------------------
 
@@ -427,19 +768,19 @@ class _JournalPageState
             BorderRadius.circular(
           22,
         ),
+          boxShadow: const [BoxShadow(color: yellowColor, offset: Offset(0, 6))],
       ),
       child: Column(
         crossAxisAlignment:
             CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Your last 7 days',
-            style: TextStyle(
-              color: Colors.white,
-              fontWeight:
-                  FontWeight.w800,
-              fontSize: 16,
-            ),
+          Text(
+                '😊 Your mood, last 7 days',
+                style: GoogleFonts.fredoka(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 19,
+                ),
           ),
 
           const SizedBox(
@@ -596,13 +937,7 @@ class _JournalPageState
         22,
       ),
       decoration:
-          BoxDecoration(
-        color: Colors.white,
-        borderRadius:
-            BorderRadius.circular(
-          22,
-        ),
-      ),
+          jimmyCardDecoration(),
       child: Column(
         crossAxisAlignment:
             CrossAxisAlignment.start,
@@ -616,12 +951,7 @@ class _JournalPageState
                           .toString()
                       : friendlyDate(date),
                   style:
-                      const TextStyle(
-                    fontSize: 16,
-                    fontWeight:
-                        FontWeight.w800,
-                    color: darkColor,
-                  ),
+                      GoogleFonts.fredoka(fontSize: 18, fontWeight: FontWeight.w700, color: darkColor),
                 ),
               ),
 

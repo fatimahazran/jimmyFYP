@@ -375,13 +375,7 @@ extension _AddAssignmentReflection on _AddAssignmentPageState {
       ),
 
       decoration:
-          BoxDecoration(
-        color: _AddAssignmentPageState.cardColor,
-        borderRadius:
-            BorderRadius.circular(
-          22,
-        ),
-      ),
+          jimmyCardDecoration(),
 
       child: LayoutBuilder(
         builder: (
@@ -407,10 +401,8 @@ extension _AddAssignmentReflection on _AddAssignmentPageState {
                 OutlinedButton.styleFrom(
               foregroundColor:
                   _AddAssignmentPageState.darkColor,
-              side: const BorderSide(
-                color:
-                    Color(0xFFEDE7D3),
-              ),
+              side: const BorderSide(color: jimmyCardBorder, width: 1.5),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               padding:
                   const EdgeInsets.symmetric(
                 horizontal: 24,
@@ -459,6 +451,10 @@ extension _AddAssignmentReflection on _AddAssignmentPageState {
                   const EdgeInsets.symmetric(
                 horizontal: 28,
                 vertical: 17,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: _AddAssignmentPageState.darkColor, width: 1.5),
               ),
             ),
           );

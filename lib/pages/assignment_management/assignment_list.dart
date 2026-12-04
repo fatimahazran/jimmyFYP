@@ -863,21 +863,15 @@ extension _AssignmentList on _AssignmentManagementPageState {
           width: 40,
           height: 40,
           decoration:
-              BoxDecoration(
-            color:
+              ShapeDecoration(color:
                 const Color(
               0xFFFAF9F5,
-            ),
-            shape:
-                BoxShape.circle,
-            border:
-                Border.all(
+            ), shape: HexagonBorder(side: BorderSide(
               color:
                   const Color(
                 0xFFE4E0D6,
               ),
-            ),
-          ),
+            )),),
           child: IconButton(
             onPressed:
                 onPressed,
@@ -914,12 +908,8 @@ extension _AssignmentList on _AssignmentManagementPageState {
               width: 85,
               height: 85,
               decoration:
-                  const BoxDecoration(
-                color:
-                    _AssignmentManagementPageState.softYellow,
-                shape:
-                    BoxShape.circle,
-              ),
+                  const ShapeDecoration(color:
+                    _AssignmentManagementPageState.softYellow, shape: HexagonBorder(),),
               child: const Icon(
                 Icons.assignment_outlined,
                 size: 40,

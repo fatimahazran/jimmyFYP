@@ -12,6 +12,7 @@ import '../pages/journal_page.dart';
 import '../pages/leaderboard_page.dart';
 import '../pages/settings_page.dart';
 import 'jimmy_notifications.dart';
+import 'hex_widgets.dart';
 
 // =========================================================
 // JIMMY TOP BAR (shared by Dashboard, Assignment Management,
@@ -313,11 +314,7 @@ class _JimmyTopBarState
                             4,
                           ),
                           decoration:
-                              const BoxDecoration(
-                            color: softYellow,
-                            shape:
-                                BoxShape.circle,
-                          ),
+                              const ShapeDecoration(color: softYellow, shape: HexagonBorder(),),
                           child: Image.asset(
                             'assets/images/bee.png',
                             fit: BoxFit.contain,
@@ -871,7 +868,7 @@ class _JimmyTopBarState
       child: Material(
         color: Colors.transparent,
 
-        shape: const CircleBorder(),
+        shape: const HexagonBorder(),
 
         clipBehavior: Clip.antiAlias,
 
@@ -886,7 +883,7 @@ class _JimmyTopBarState
               : null,
 
           customBorder:
-              const CircleBorder(),
+              const HexagonBorder(),
 
           hoverColor: softYellow,
 
@@ -983,17 +980,7 @@ class _JimmyTopBarState
           Alignment.center,
 
       decoration:
-          BoxDecoration(
-        color: avatar.color,
-
-        shape: BoxShape.circle,
-
-        border: Border.all(
-          color: Colors.white,
-          width: 2,
-        ),
-
-        boxShadow: [
+          ShapeDecoration(color: avatar.color, shadows: [
           BoxShadow(
             color:
                 Colors.black
@@ -1007,8 +994,10 @@ class _JimmyTopBarState
               2,
             ),
           ),
-        ],
-      ),
+        ], shape: HexagonBorder(side: BorderSide(
+          color: Colors.white,
+          width: 2,
+        )),),
 
       child: Text(
         avatar.emoji,

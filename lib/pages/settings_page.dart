@@ -10,6 +10,7 @@ import '../widgets/jimmy_card.dart';
 import '../widgets/jimmy_top_bar.dart';
 
 import 'login_page.dart';
+import '../widgets/hex_widgets.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -720,14 +721,10 @@ class _SettingsPageState extends State<SettingsPage> {
                         width: 96,
                         height: 96,
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: avatar.color,
-                          shape: BoxShape.circle,
-                          border: Border.all(
+                        decoration: ShapeDecoration(color: avatar.color, shape: HexagonBorder(side: BorderSide(
                             color: yellowColor,
                             width: 4,
-                          ),
-                        ),
+                          )),),
                         child: Text(
                           avatar.emoji,
                           style: const TextStyle(
@@ -1138,10 +1135,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         width: 62,
                         height: 62,
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: avatar.color,
-                          shape: BoxShape.circle,
-                        ),
+                        decoration: ShapeDecoration(color: avatar.color, shape: const HexagonBorder(),),
                         child: Text(
                           avatar.emoji,
                           style: const TextStyle(
@@ -1176,10 +1170,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   child: Container(
                     width: 24,
                     height: 24,
-                    decoration: const BoxDecoration(
-                      color: darkColor,
-                      shape: BoxShape.circle,
-                    ),
+                    decoration: const ShapeDecoration(color: darkColor, shape: HexagonBorder(),),
                     child: const Icon(
                       Icons.check,
                       size: 15,
@@ -1219,20 +1210,7 @@ class _SettingsPageState extends State<SettingsPage> {
       alignment:
           Alignment.center,
       decoration:
-          BoxDecoration(
-        color: color,
-        shape:
-            BoxShape.circle,
-        border:
-            showBorder
-                ? Border.all(
-                    color:
-                        yellowColor,
-                    width: 4,
-                  )
-                : null,
-        boxShadow:
-            showBorder
+          ShapeDecoration(color: color, shadows: showBorder
                 ? [
                     BoxShadow(
                       color:
@@ -1248,8 +1226,13 @@ class _SettingsPageState extends State<SettingsPage> {
                       ),
                     ),
                   ]
-                : null,
-      ),
+                : null, shape: HexagonBorder(side: showBorder
+                ? BorderSide(
+                    color:
+                        yellowColor,
+                    width: 4,
+                  )
+                : BorderSide.none),),
       child: Text(
         emoji,
         style: TextStyle(
@@ -1668,12 +1651,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 10,
               ),
               decoration:
-                  const BoxDecoration(
-                color:
-                    Colors.white,
-                shape:
-                    BoxShape.circle,
-              ),
+                  const ShapeDecoration(color:
+                    Colors.white, shape: HexagonBorder(),),
               child: Image.asset(
                 'assets/images/bee.png',
                 fit:

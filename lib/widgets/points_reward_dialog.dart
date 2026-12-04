@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/level_rules.dart';
 import '../data/points_rules.dart';
+import 'hex_widgets.dart';
 
 // =========================================================
 // POINTS REWARD DIALOG
@@ -128,10 +129,7 @@ class _PointsRewardDialog extends StatelessWidget {
                   width: 68,
                   height: 68,
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                    color: _yellowColor,
-                    shape: BoxShape.circle,
-                  ),
+                  decoration: const ShapeDecoration(color: _yellowColor, shape: HexagonBorder(),),
                   child: const Text(
                     '🐝',
                     style: TextStyle(

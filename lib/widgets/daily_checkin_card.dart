@@ -8,6 +8,7 @@ import '../data/motivation.dart';
 import '../data/user_stats.dart';
 import '../pages/journal_page.dart';
 import 'motivation_dialog.dart';
+import 'hex_widgets.dart';
 
 // =========================================================
 // DAILY CHECK-IN (Dashboard card) + DAILY MOTIVATION DIALOG
@@ -866,10 +867,7 @@ class _DailyCheckinCardState
                 5,
               ),
               decoration:
-                  const BoxDecoration(
-                color: _softYellow,
-                shape: BoxShape.circle,
-              ),
+                  const ShapeDecoration(color: _softYellow, shape: HexagonBorder(),),
               child: Image.asset(
                 'assets/images/bee.png',
                 fit: BoxFit.contain,
@@ -1212,10 +1210,7 @@ class _DailyCheckinCardState
           alignment:
               Alignment.center,
           decoration:
-              const BoxDecoration(
-            color: _darkColor,
-            shape: BoxShape.circle,
-          ),
+              const ShapeDecoration(color: _darkColor, shape: HexagonBorder(),),
           child: Text(
             '$number',
             style:

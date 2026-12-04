@@ -1,12 +1,15 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../data/achievements.dart';
 import '../data/motivation.dart';
 import '../pages/assignment_detail_page.dart';
+import 'auth_widgets.dart';
+import 'jimmy_card.dart';
 
 // =========================================================
 // JIMMY IN-APP NOTIFICATIONS
@@ -47,6 +50,9 @@ const Color _softYellow =
 
 const Color _lightGrey =
     Color(0xFFF8F6EE);
+
+const Color _cream =
+    Color(0xFFFFF9EC);
 
 // =========================================================
 // MODEL
@@ -590,11 +596,11 @@ Future<void> showNotificationsPanel(
     barrierLabel: 'Close notifications',
     barrierColor:
         Colors.black.withValues(
-      alpha: 0.12,
+      alpha: 0.18,
     ),
     transitionDuration:
         const Duration(
-      milliseconds: 160,
+      milliseconds: 200,
     ),
     pageBuilder: (
       dialogContext,
@@ -618,41 +624,51 @@ Future<void> showNotificationsPanel(
               right: small ? 12 : 40,
               left: 12,
             ),
-            child: Material(
-              color: Colors.white,
-              elevation: 8,
-              shadowColor:
-                  Colors.black.withValues(
-                alpha: 0.15,
+            // Sticker panel: cream, honey border, solid shadow.
+            child: Container(
+              width: math.min(
+                420,
+                screenWidth - 24,
               ),
-              borderRadius:
-                  BorderRadius.circular(
-                20,
+              constraints:
+                  const BoxConstraints(
+                maxHeight: 560,
               ),
               clipBehavior: Clip.antiAlias,
-              child: SizedBox(
-                width: math.min(
-                  410,
-                  screenWidth - 24,
+              decoration: BoxDecoration(
+                color: _cream,
+                borderRadius:
+                    BorderRadius.circular(
+                  24,
                 ),
-                child: ConstrainedBox(
-                  constraints:
-                      const BoxConstraints(
-                    maxHeight: 540,
+                border: Border.all(
+                  color: _darkColor,
+                  width: 1.5,
+                ),
+                boxShadow: const [
+                  BoxShadow(
+                    color: _darkColor,
+                    offset: Offset(
+                      0,
+                      6,
+                    ),
                   ),
-                  child:
-                      JimmyNotificationsBuilder(
-                    builder: (
-                      context,
-                      data,
-                    ) {
-                      return _NotificationsPanelContent(
-                        data: data,
-                        highlightSince:
-                            previousLastSeen,
-                      );
-                    },
-                  ),
+                ],
+              ),
+              child: Material(
+                type: MaterialType.transparency,
+                child:
+                    JimmyNotificationsBuilder(
+                  builder: (
+                    context,
+                    data,
+                  ) {
+                    return _NotificationsPanelContent(
+                      data: data,
+                      highlightSince:
+                          previousLastSeen,
+                    );
+                  },
                 ),
               ),
             ),
@@ -666,9 +682,25 @@ Future<void> showNotificationsPanel(
       secondaryAnimation,
       child,
     ) {
+      // Drops in from the bell.
+      final Animation<double> curved =
+          CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutBack,
+      );
+
       return FadeTransition(
         opacity: animation,
-        child: child,
+        child: ScaleTransition(
+          alignment: Alignment.topRight,
+          scale: Tween<double>(
+            begin: 0.92,
+            end: 1,
+          ).animate(
+            curved,
+          ),
+          child: child,
+        ),
       );
     },
   );
@@ -698,193 +730,309 @@ class _NotificationsPanelContent
   Widget build(
     BuildContext context,
   ) {
+    final int newCount =
+        data.items.where(_isNew).length;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment:
           CrossAxisAlignment.start,
       children: [
-        // ---------- Header ----------
-        Padding(
-          padding:
-              const EdgeInsets.fromLTRB(
-            20,
-            16,
-            8,
-            8,
+        // ---------- Header (dark hive) ----------
+        Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xFF232838),
+                Color(0xFF12141D),
+              ],
+            ),
           ),
-          child: Row(
+          child: Stack(
             children: [
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
+              const Positioned.fill(
+                child: CustomPaint(
+                  painter: HoneycombPainter(),
+                ),
+              ),
+
+              Padding(
+                padding:
+                    const EdgeInsets.fromLTRB(
+                  18,
+                  16,
+                  8,
+                  16,
+                ),
+                child: Row(
                   children: [
-                    Text(
-                      'Notifications',
-                      style: TextStyle(
-                        fontSize: 19,
-                        fontWeight:
-                            FontWeight.w800,
-                        color: _darkColor,
+                    FloatingBee(
+                      child: Container(
+                        width: 46,
+                        height: 46,
+                        alignment:
+                            Alignment.center,
+                        decoration: BoxDecoration(
+                          color: _yellowColor,
+                          borderRadius:
+                              BorderRadius.circular(
+                            14,
+                          ),
+                        ),
+                        child: const Text(
+                          '🔔',
+                          style: TextStyle(
+                            fontSize: 22,
+                          ),
+                        ),
                       ),
                     ),
-                    SizedBox(
-                      height: 2,
+
+                    const SizedBox(
+                      width: 12,
                     ),
-                    Text(
-                      'Reminders and recent points',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: _greyText,
+
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment:
+                            CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  'Notifications',
+                                  style:
+                                      GoogleFonts.fredoka(
+                                    fontSize: 22,
+                                    fontWeight:
+                                        FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                              if (newCount > 0) ...[
+                                const SizedBox(
+                                  width: 8,
+                                ),
+                                Container(
+                                  padding:
+                                      const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
+                                  decoration:
+                                      BoxDecoration(
+                                    color:
+                                        _yellowColor,
+                                    borderRadius:
+                                        BorderRadius.circular(
+                                      20,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '$newCount new',
+                                    style:
+                                        const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight:
+                                          FontWeight.w800,
+                                      color:
+                                          _darkColor,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          const Text(
+                            'Reminders and recent points',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Color(
+                                0xFFB8BCC8,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    IconButton(
+                      tooltip: 'Close',
+                      onPressed: () {
+                        Navigator.pop(
+                          context,
+                        );
+                      },
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: Colors.white,
                       ),
                     ),
                   ],
-                ),
-              ),
-              IconButton(
-                tooltip: 'Close',
-                onPressed: () {
-                  Navigator.pop(
-                    context,
-                  );
-                },
-                icon: const Icon(
-                  Icons.close,
-                  color: _darkColor,
                 ),
               ),
             ],
           ),
         ),
 
-        const Divider(
-          height: 1,
-        ),
-
-        // ---------- List ----------
+        // ---------- List (cream, dotted) ----------
         Flexible(
-          child: data.items.isEmpty
-              ? const Padding(
-                  padding: EdgeInsets.all(
-                    32,
-                  ),
-                  child: Column(
-                    mainAxisSize:
-                        MainAxisSize.min,
-                    children: [
-                      Text(
-                        '🎉',
-                        style: TextStyle(
-                          fontSize: 34,
+          child: Stack(
+            children: [
+              const Positioned.fill(
+                child: CustomPaint(
+                  painter: AuthDotsPainter(),
+                ),
+              ),
+
+              data.items.isEmpty
+                  ? Padding(
+                      padding:
+                          const EdgeInsets.all(
+                        32,
+                      ),
+                      child: Center(
+                        child: Column(
+                          mainAxisSize:
+                              MainAxisSize.min,
+                          children: [
+                            const FloatingBee(
+                              child: Text(
+                                '🐝',
+                                style: TextStyle(
+                                  fontSize: 40,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(
+                              height: 10,
+                            ),
+                            Text(
+                              'You\'re all caught up!',
+                              style:
+                                  GoogleFonts.fredoka(
+                                fontSize: 19,
+                                fontWeight:
+                                    FontWeight.w700,
+                                color: _darkColor,
+                              ),
+                            ),
+                            const SizedBox(
+                              height: 4,
+                            ),
+                            const Text(
+                              'No reminders right now. Keep buzzing!',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: _greyText,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      SizedBox(
+                    )
+                  : ListView.separated(
+                      shrinkWrap: true,
+                      padding:
+                          const EdgeInsets.fromLTRB(
+                        14,
+                        14,
+                        14,
+                        16,
+                      ),
+                      itemCount:
+                          data.items.length,
+                      separatorBuilder: (
+                        context,
+                        index,
+                      ) =>
+                          const SizedBox(
                         height: 10,
                       ),
-                      Text(
-                        'You\'re all caught up',
-                        style: TextStyle(
-                          fontWeight:
-                              FontWeight.w700,
-                          color: _darkColor,
-                        ),
-                      ),
-                      SizedBox(
-                        height: 4,
-                      ),
-                      Text(
-                        'No reminders right now.',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: _greyText,
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              : ListView.separated(
-                  shrinkWrap: true,
-                  padding:
-                      const EdgeInsets.symmetric(
-                    vertical: 8,
-                  ),
-                  itemCount: data.items.length,
-                  separatorBuilder: (
-                    context,
-                    index,
-                  ) =>
-                      const SizedBox(
-                    height: 2,
-                  ),
-                  itemBuilder: (
-                    context,
-                    index,
-                  ) {
-                    final JimmyNotification item =
-                        data.items[index];
+                      itemBuilder: (
+                        context,
+                        index,
+                      ) {
+                        final JimmyNotification item =
+                            data.items[index];
 
-                    return NotificationTile(
-                      item: item,
-                      isNew: _isNew(item),
-                      onTap: item.assignmentId ==
-                              null
-                          ? null
-                          : () {
-                              // Capture the navigator first, then
-                              // close the panel and open the page.
-                              final NavigatorState navigator =
-                                  Navigator.of(
-                                context,
-                              );
-
-                              navigator.pop();
-
-                              navigator.push(
-                                MaterialPageRoute(
-                                  builder: (
+                        return NotificationTile(
+                          item: item,
+                          isNew: _isNew(item),
+                          onTap: item.assignmentId ==
+                                  null
+                              ? null
+                              : () {
+                                  // Capture the navigator first, then
+                                  // close the panel and open the page.
+                                  final NavigatorState
+                                      navigator =
+                                      Navigator.of(
                                     context,
-                                  ) =>
-                                      AssignmentDetailPage(
-                                    assignmentId:
-                                        item.assignmentId!,
-                                  ),
-                                ),
-                              );
-                            },
-                    );
-                  },
-                ),
+                                  );
+
+                                  navigator.pop();
+
+                                  navigator.push(
+                                    MaterialPageRoute(
+                                      builder: (
+                                        context,
+                                      ) =>
+                                          AssignmentDetailPage(
+                                        assignmentId: item
+                                            .assignmentId!,
+                                      ),
+                                    ),
+                                  );
+                                },
+                        );
+                      },
+                    ),
+            ],
+          ),
         ),
 
         // ---------- Footer hint ----------
-        if (!data.deadlineReminderOn) ...[
-          const Divider(
-            height: 1,
-          ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(
-              20,
+        if (!data.deadlineReminderOn)
+          Container(
+            width: double.infinity,
+            padding:
+                const EdgeInsets.fromLTRB(
+              16,
               12,
-              20,
+              16,
               14,
             ),
-            child: Text(
-              'Deadline reminders are turned off. '
+            decoration: const BoxDecoration(
+              color: _softYellow,
+              border: Border(
+                top: BorderSide(
+                  color: jimmyCardBorder,
+                  width: 1.5,
+                ),
+              ),
+            ),
+            child: const Text(
+              '⏰ Deadline reminders are turned off. '
               'Turn them on in Settings > Notifications & Reminders.',
               style: TextStyle(
-                fontSize: 11,
-                color: _greyText,
+                fontSize: 11.5,
+                color: _darkColor,
+                height: 1.4,
               ),
             ),
           ),
-        ],
       ],
     );
   }
 }
 
 // =========================================================
-// ONE NOTIFICATION ROW (used in panel + dashboard card)
+// ONE NOTIFICATION CARD (used in panel + dashboard card)
 // =========================================================
 
 class NotificationTile extends StatelessWidget {
@@ -918,117 +1066,233 @@ class NotificationTile extends StatelessWidget {
     }
   }
 
+  /// Coloured strip on the left of the card.
+  Color _accent() {
+    switch (item.type) {
+      case 'overdue':
+        return const Color(0xFFE5484D);
+      case 'due_soon':
+        return const Color(0xFFF0997B);
+      case 'points_plus':
+      case 'milestone':
+        return const Color(0xFF5BBF7A);
+      default:
+        return _yellowColor;
+    }
+  }
+
   @override
   Widget build(
     BuildContext context,
   ) {
-    return InkWell(
-      onTap: onTap,
-      hoverColor:
-          _softYellow.withValues(
-        alpha: 0.5,
+    final BorderRadius radius =
+        BorderRadius.circular(
+      16,
+    );
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: const [
+          BoxShadow(
+            color: jimmyCardBorder,
+            offset: Offset(
+              0,
+              3,
+            ),
+          ),
+        ],
       ),
-      child: Container(
+      child: Material(
         color: isNew
             ? const Color(0xFFFFFCEF)
-            : Colors.transparent,
-        padding:
-            const EdgeInsets.symmetric(
-          horizontal: 18,
-          vertical: 10,
+            : Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(
+            color: isNew
+                ? _yellowColor
+                : jimmyCardBorder,
+            width: 1.5,
+          ),
         ),
-        child: Row(
-          crossAxisAlignment:
-              CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: _iconBackground(),
-                shape: BoxShape.circle,
-              ),
-              child: Text(
-                item.emoji,
-                style: const TextStyle(
-                  fontSize: 17,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          hoverColor:
+              _softYellow.withValues(
+            alpha: 0.5,
+          ),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment:
+                  CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  width: 5,
+                  color: _accent(),
                 ),
-              ),
-            ),
 
-            const SizedBox(
-              width: 12,
-            ),
+                Expanded(
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.fromLTRB(
+                      12,
+                      12,
+                      12,
+                      12,
+                    ),
+                    child: Row(
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          alignment:
+                              Alignment.center,
+                          decoration: BoxDecoration(
+                            color: _iconBackground(),
+                            borderRadius:
+                                BorderRadius.circular(
+                              12,
+                            ),
+                          ),
+                          child: Text(
+                            item.emoji,
+                            style: const TextStyle(
+                              fontSize: 19,
+                            ),
+                          ),
+                        ),
 
-            Expanded(
-              child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.title,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight:
-                          FontWeight.w700,
-                      color: item.type ==
-                              'overdue'
-                          ? const Color(
-                              0xFFB42318,
-                            )
-                          : _darkColor,
+                        const SizedBox(
+                          width: 12,
+                        ),
+
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment:
+                                CrossAxisAlignment
+                                    .start,
+                            children: [
+                              Text(
+                                item.title,
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight:
+                                      FontWeight.w800,
+                                  color: item.type ==
+                                          'overdue'
+                                      ? const Color(
+                                          0xFFB42318,
+                                        )
+                                      : _darkColor,
+                                ),
+                              ),
+
+                              const SizedBox(
+                                height: 2,
+                              ),
+
+                              Text(
+                                item.message,
+                                style:
+                                    const TextStyle(
+                                  fontSize: 12,
+                                  color: _greyText,
+                                  height: 1.35,
+                                ),
+                              ),
+
+                              const SizedBox(
+                                height: 6,
+                              ),
+
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons
+                                        .schedule_rounded,
+                                    size: 12,
+                                    color: Color(
+                                      0xFF98A2B3,
+                                    ),
+                                  ),
+                                  const SizedBox(
+                                    width: 4,
+                                  ),
+                                  Text(
+                                    timeLabel(
+                                      item,
+                                    ),
+                                    style:
+                                        const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight:
+                                          FontWeight.w600,
+                                      color: Color(
+                                        0xFF98A2B3,
+                                      ),
+                                    ),
+                                  ),
+                                  if (onTap != null) ...[
+                                    const Spacer(),
+                                    const Text(
+                                      'Open →',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight:
+                                            FontWeight.w800,
+                                        color: Color(
+                                          0xFFC98B1C,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        if (isNew)
+                          Container(
+                            margin:
+                                const EdgeInsets.only(
+                              left: 8,
+                            ),
+                            padding:
+                                const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 3,
+                            ),
+                            decoration:
+                                BoxDecoration(
+                              color: _darkColor,
+                              borderRadius:
+                                  BorderRadius.circular(
+                                20,
+                              ),
+                            ),
+                            child: const Text(
+                              'NEW',
+                              style: TextStyle(
+                                fontSize: 9.5,
+                                fontWeight:
+                                    FontWeight.w800,
+                                letterSpacing: 0.6,
+                                color: _yellowColor,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-
-                  const SizedBox(
-                    height: 2,
-                  ),
-
-                  Text(
-                    item.message,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: _greyText,
-                      height: 1.35,
-                    ),
-                  ),
-
-                  const SizedBox(
-                    height: 4,
-                  ),
-
-                  Text(
-                    timeLabel(
-                      item,
-                    ),
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: Color(
-                        0xFF98A2B3,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            if (isNew)
-              Container(
-                width: 9,
-                height: 9,
-                margin:
-                    const EdgeInsets.only(
-                  top: 4,
-                  left: 8,
                 ),
-                decoration:
-                    const BoxDecoration(
-                  color: _yellowColor,
-                  shape: BoxShape.circle,
-                ),
-              ),
-          ],
+              ],
+            ),
+          ),
         ),
       ),
     );

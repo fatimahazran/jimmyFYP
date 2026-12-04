@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -11,6 +12,8 @@ import '../data/achievements.dart';
 import '../data/user_stats.dart';
 import '../data/weekly_challenges.dart';
 import 'web_download.dart';
+import 'auth_widgets.dart';
+import 'hex_widgets.dart';
 
 // =========================================================
 // ACHIEVEMENT WIDGETS
@@ -95,9 +98,7 @@ class AchievementBadge extends StatelessWidget {
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: unlocked
+      decoration: ShapeDecoration(gradient: unlocked
             ? LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -106,17 +107,9 @@ class AchievementBadge extends StatelessWidget {
                   Colors.white,
                 ],
               )
-            : null,
-        color: unlocked
+            : null, color: unlocked
             ? null
-            : const Color(0xFFF1F0EC),
-        border: Border.all(
-          color: unlocked
-              ? rarity.color
-              : const Color(0xFFD9D6CC),
-          width: size > 70 ? 4 : 3,
-        ),
-        boxShadow: unlocked
+            : const Color(0xFFF1F0EC), shadows: unlocked
             ? [
                 BoxShadow(
                   color: rarity.color.withValues(
@@ -126,8 +119,12 @@ class AchievementBadge extends StatelessWidget {
                   offset: const Offset(0, 4),
                 ),
               ]
-            : null,
-      ),
+            : null, shape: HexagonBorder(side: BorderSide(
+          color: unlocked
+              ? rarity.color
+              : const Color(0xFFD9D6CC),
+          width: size > 70 ? 4 : 3,
+        )),),
       child: hidden
           ? Icon(
               Icons.question_mark_rounded,
@@ -200,6 +197,7 @@ class RarityChip extends StatelessWidget {
 
 class AchievementShareCard extends StatelessWidget {
   final Achievement achievement;
+
   final DateTime? unlockedAt;
 
   const AchievementShareCard({
@@ -219,138 +217,219 @@ class AchievementShareCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(
-        20,
-        22,
-        20,
-        18,
-      ),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: _darkColor,
         borderRadius: BorderRadius.circular(
-          22,
+          24,
         ),
         border: Border.all(
           color: rarity.color,
           width: 3,
         ),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF232838),
+            Color(0xFF12141D),
+          ],
+        ),
       ),
-      child: Column(
+      child: Stack(
         children: [
-          Row(
-            children: [
-              Image.asset(
-                'assets/images/bee.png',
-                width: 22,
-                height: 22,
-              ),
-              const SizedBox(
-                width: 6,
-              ),
-              const Text(
-                'Jimmy',
-                style: TextStyle(
-                  color: _yellowColor,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const Spacer(),
-              RarityChip(
-                rarity: achievement.rarity,
-                small: true,
-              ),
-            ],
-          ),
-
-          const SizedBox(
-            height: 16,
-          ),
-
-          const Text(
-            'ACHIEVEMENT UNLOCKED',
-            style: TextStyle(
-              color: Color(0xFFB9BBC3),
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 1.2,
+          const Positioned.fill(
+            child: CustomPaint(
+              painter: HoneycombPainter(),
             ),
           ),
 
-          const SizedBox(
-            height: 12,
-          ),
-
-          AchievementBadge(
-            achievement: achievement,
-            unlocked: true,
-            size: 92,
-          ),
-
-          const SizedBox(
-            height: 12,
-          ),
-
-          Text(
-            achievement.name,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 22,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-
-          const SizedBox(
-            height: 4,
-          ),
-
-          Text(
-            achievement.description,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Color(0xFFD0D2D8),
-              fontSize: 13,
-            ),
-          ),
-
-          if (achievement.title != null) ...[
-            const SizedBox(
-              height: 10,
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 10,
-                vertical: 5,
-              ),
+          // Soft glow in the rarity colour behind the badge
+          Positioned.fill(
+            child: DecoratedBox(
               decoration: BoxDecoration(
-                color: _yellowColor,
-                borderRadius: BorderRadius.circular(
-                  20,
-                ),
-              ),
-              child: Text(
-                '🎖️ Title: ${achievement.title}',
-                style: const TextStyle(
-                  color: _darkColor,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
+                gradient: RadialGradient(
+                  center: const Alignment(
+                    0,
+                    -0.15,
+                  ),
+                  radius: 0.75,
+                  colors: [
+                    rarity.color.withValues(
+                      alpha: 0.35,
+                    ),
+                    Colors.transparent,
+                  ],
                 ),
               ),
             ),
-          ],
+          ),
 
-          if (unlockedAt != null) ...[
-            const SizedBox(
-              height: 10,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              20,
+              18,
+              20,
+              18,
             ),
-            Text(
-              'Unlocked ${formatAchievementDate(unlockedAt)}',
-              style: const TextStyle(
-                color: Color(0xFF8A8D96),
-                fontSize: 11,
-              ),
+            child: Column(
+              children: [
+                // ---------- Brand + rarity ----------
+                Row(
+                  children: [
+                    const HexBadge(
+                      size: 28,
+                      color: _yellowColor,
+                      child: Text(
+                        '🐝',
+                        style: TextStyle(
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(
+                      width: 8,
+                    ),
+                    Text(
+                      'Jimmy',
+                      style: GoogleFonts.fredoka(
+                        color: _yellowColor,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const Spacer(),
+                    RarityChip(
+                      rarity: achievement.rarity,
+                      small: true,
+                    ),
+                  ],
+                ),
+
+                const SizedBox(
+                  height: 18,
+                ),
+
+                const Text(
+                  '✨  ACHIEVEMENT UNLOCKED  ✨',
+                  style: TextStyle(
+                    color: Color(0xFFD4D7E0),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.4,
+                  ),
+                ),
+
+                const SizedBox(
+                  height: 14,
+                ),
+
+                AchievementBadge(
+                  achievement: achievement,
+                  unlocked: true,
+                  size: 104,
+                ),
+
+                const SizedBox(
+                  height: 14,
+                ),
+
+                Text(
+                  achievement.name,
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.fredoka(
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontWeight: FontWeight.w700,
+                    height: 1.1,
+                  ),
+                ),
+
+                const SizedBox(
+                  height: 6,
+                ),
+
+                Text(
+                  achievement.description,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Color(0xFFD0D2D8),
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
+                ),
+
+                if (achievement.title != null) ...[
+                  const SizedBox(
+                    height: 12,
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _yellowColor,
+                      borderRadius: BorderRadius.circular(
+                        20,
+                      ),
+                    ),
+                    child: Text(
+                      '🎖️ New title: ${achievement.title}',
+                      style: const TextStyle(
+                        color: _darkColor,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+
+                const SizedBox(
+                  height: 16,
+                ),
+
+                // ---------- Footer ----------
+                Container(
+                  padding: const EdgeInsets.only(
+                    top: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: BorderSide(
+                        color: Colors.white.withValues(
+                          alpha: 0.12,
+                        ),
+                      ),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          unlockedAt == null
+                              ? 'Small progress. Big buzz.'
+                              : 'Unlocked ${formatAchievementDate(unlockedAt)}',
+                          style: const TextStyle(
+                            color: Color(0xFF8A8D96),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const Text(
+                        '#JimmyApp',
+                        style: TextStyle(
+                          color: _yellowColor,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ],
       ),
     );
@@ -515,8 +594,8 @@ class _AchievementDetailDialogState
         _equippedTitle == _achievement.id;
 
     return Dialog(
-      backgroundColor: Colors.white,
-      surfaceTintColor: Colors.white,
+      backgroundColor: _cream,
+      surfaceTintColor: _cream,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(
           26,
@@ -554,11 +633,7 @@ class _AchievementDetailDialogState
                       ? 'Hidden achievement'
                       : _achievement.name,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 21,
-                    fontWeight: FontWeight.w900,
-                    color: _darkColor,
-                  ),
+                  style: GoogleFonts.fredoka(fontSize: 24, fontWeight: FontWeight.w700, color: _darkColor),
                 ),
 
                 const SizedBox(
@@ -669,6 +744,10 @@ class _AchievementDetailDialogState
                       padding: const EdgeInsets.symmetric(
                         vertical: 15,
                       ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          side: const BorderSide(color: _darkColor, width: 1.5),
+                        ),
                     ),
                   ),
                 ),
@@ -698,8 +777,10 @@ class _AchievementDetailDialogState
                             : 'Add to showcase',
                       ),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: _darkColor,
-                      ),
+                      foregroundColor: _darkColor,
+                      backgroundColor: Colors.white,
+                      side: const BorderSide(color: _honeyBorder, width: 1.5),
+                    ),
                     ),
 
                     if (_achievement.title != null)
@@ -719,8 +800,10 @@ class _AchievementDetailDialogState
                               : 'Use title',
                         ),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: _darkColor,
-                        ),
+                      foregroundColor: _darkColor,
+                      backgroundColor: Colors.white,
+                      side: const BorderSide(color: _honeyBorder, width: 1.5),
+                    ),
                       ),
                   ],
                 ),
@@ -873,6 +956,66 @@ List<_SharePlatform> _platforms() {
   ];
 }
 
+const Color _cream =
+    Color(0xFFFFF9EC);
+
+const Color _honeyBorder =
+    Color(0xFFEDE3C8);
+
+/// One share platform: coloured hexagon + name.
+Widget _platformButton(
+  _SharePlatform platform,
+  VoidCallback onTap,
+) {
+  return SizedBox(
+    width: 74,
+    child: Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(
+          14,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            vertical: 4,
+          ),
+          child: Column(
+            children: [
+              HexBadge(
+                size: 50,
+                color: platform.color,
+                shadowColor: _darkColor.withValues(
+                  alpha: 0.85,
+                ),
+                child: Icon(
+                  platform.icon,
+                  color: Colors.white,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(
+                height: 6,
+              ),
+              Text(
+                platform.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: _darkColor,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 Future<void> showShareAchievementDialog(
   BuildContext context, {
   required Achievement achievement,
@@ -1000,186 +1143,321 @@ Future<void> showShareAchievementDialog(
       }
 
       return Dialog(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(
-            26,
+          backgroundColor: _cream,
+          surfaceTintColor: _cream,
+          clipBehavior: Clip.antiAlias,
+          insetPadding: const EdgeInsets.all(
+            20,
           ),
-        ),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: 440,
-          ),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(
-              24,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(
+              28,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  '📣 Share your achievement',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: _darkColor,
-                  ),
-                ),
-
-                const SizedBox(
-                  height: 4,
-                ),
-
-                const Text(
-                  'Only this achievement is shared. Your journal and assignments stay private.',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: _greyText,
-                  ),
-                ),
-
-                const SizedBox(
-                  height: 16,
-                ),
-
-                RepaintBoundary(
-                  key: cardKey,
-                  child: AchievementShareCard(
-                    achievement: achievement,
-                    unlockedAt: unlockedAt,
-                  ),
-                ),
-
-                const SizedBox(
-                  height: 12,
-                ),
-
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: downloadCard,
-                    icon: const Icon(
-                      Icons.download_rounded,
-                    ),
-                    label: const Text(
-                      'Download image',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: 460,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // ---------- Header (dark hive) ----------
+                  Container(
+                    width: double.infinity,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color(0xFF232838),
+                          Color(0xFF12141D),
+                        ],
                       ),
                     ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _yellowColor,
-                      foregroundColor: _darkColor,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 14,
-                      ),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(
-                  height: 4,
-                ),
-
-                const Text(
-                  'Download the card to post it on Instagram Stories, TikTok or WhatsApp Status.',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: _greyText,
-                  ),
-                ),
-
-                const SizedBox(
-                  height: 16,
-                ),
-
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(
-                    12,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF8F6EE),
-                    borderRadius: BorderRadius.circular(
-                      12,
-                    ),
-                  ),
-                  child: Text(
-                    text,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: _darkColor,
-                      height: 1.4,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(
-                  height: 16,
-                ),
-
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: [
-                    for (final _SharePlatform platform
-                        in _platforms())
-                      SizedBox(
-                        width: 120,
-                        child: ElevatedButton.icon(
-                          onPressed: () {
-                            share(
-                              platform,
-                            );
-                          },
-                          icon: Icon(
-                            platform.icon,
-                            size: 18,
-                          ),
-                          label: Text(
-                            platform.name,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: platform.color,
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            padding:
-                                const EdgeInsets.symmetric(
-                              vertical: 13,
-                            ),
+                    child: Stack(
+                      children: [
+                        const Positioned.fill(
+                          child: CustomPaint(
+                            painter: HoneycombPainter(),
                           ),
                         ),
-                      ),
-                  ],
-                ),
-
-                const SizedBox(
-                  height: 12,
-                ),
-
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () {
-                      Navigator.pop(
-                        dialogContext,
-                      );
-                    },
-                    child: const Text(
-                      'Done',
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            20,
+                            16,
+                            8,
+                            18,
+                          ),
+                          child: Row(
+                            children: [
+                              const FloatingBee(
+                                child: HexBadge(
+                                  size: 50,
+                                  color: _yellowColor,
+                                  child: Text(
+                                    '📣',
+                                    style: TextStyle(
+                                      fontSize: 22,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(
+                                width: 12,
+                              ),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Share your win!',
+                                      style: GoogleFonts.fredoka(
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.w700,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    const Text(
+                                      '🔒 Only this achievement is shared. Your journal and assignments stay private.',
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        color: Color(0xFFB8BCC8),
+                                        height: 1.35,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: 'Close',
+                                onPressed: () {
+                                  Navigator.pop(
+                                    dialogContext,
+                                  );
+                                },
+                                icon: const Icon(
+                                  Icons.close_rounded,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              ],
+
+                  // ---------- Body (cream, dotted) ----------
+                  Stack(
+                    children: [
+                      const Positioned.fill(
+                        child: CustomPaint(
+                          painter: AuthDotsPainter(),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          20,
+                          20,
+                          20,
+                          22,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // The card (also saved as the image)
+                            AuthFadeIn(
+                              child: RepaintBoundary(
+                                key: cardKey,
+                                child: AchievementShareCard(
+                                  achievement: achievement,
+                                  unlockedAt: unlockedAt,
+                                ),
+                              ),
+                            ),
+
+                            const SizedBox(
+                              height: 16,
+                            ),
+
+                            // ---------- Download ----------
+                            DecoratedBox(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(
+                                  14,
+                                ),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: _darkColor,
+                                    offset: Offset(
+                                      0,
+                                      4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton.icon(
+                                  onPressed: downloadCard,
+                                  icon: const Icon(
+                                    Icons.download_rounded,
+                                  ),
+                                  label: const Text(
+                                    'Download image',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: _yellowColor,
+                                    foregroundColor: _darkColor,
+                                    elevation: 0,
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 15,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        14,
+                                      ),
+                                      side: const BorderSide(
+                                        color: _darkColor,
+                                        width: 1.5,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            const SizedBox(
+                              height: 8,
+                            ),
+
+                            const Text(
+                              '📸 Post the image on Instagram Stories, TikTok or WhatsApp Status.',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: _greyText,
+                              ),
+                            ),
+
+                            const SizedBox(
+                              height: 18,
+                            ),
+
+                            // ---------- Platforms (hexagons) ----------
+                            Text(
+                              'Share to',
+                              style: GoogleFonts.fredoka(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                color: _darkColor,
+                              ),
+                            ),
+
+                            const SizedBox(
+                              height: 10,
+                            ),
+
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 12,
+                              children: [
+                                for (final _SharePlatform platform
+                                    in _platforms())
+                                  _platformButton(
+                                    platform,
+                                    () {
+                                      share(
+                                        platform,
+                                      );
+                                    },
+                                  ),
+                              ],
+                            ),
+
+                            const SizedBox(
+                              height: 18,
+                            ),
+
+                            // ---------- Caption ----------
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(
+                                14,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(
+                                  16,
+                                ),
+                                border: Border.all(
+                                  color: _honeyBorder,
+                                  width: 1.5,
+                                ),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: _honeyBorder,
+                                    offset: Offset(
+                                      0,
+                                      4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    '💬 CAPTION',
+                                    style: TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 1,
+                                      color: Color(0xFFC98B1C),
+                                    ),
+                                  ),
+                                  const SizedBox(
+                                    height: 6,
+                                  ),
+                                  Text(
+                                    text,
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      color: _darkColor,
+                                      height: 1.45,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            const SizedBox(
+                              height: 20,
+                            ),
+
+                            AuthPrimaryButton(
+                              label: 'Done 🐝',
+                              loading: false,
+                              onPressed: () {
+                                Navigator.pop(
+                                  dialogContext,
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      );
+        );
     },
   );
 }

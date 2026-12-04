@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -6,6 +7,9 @@ import '../data/achievements.dart';
 import '../data/avatar_options.dart';
 import '../data/leaderboard_service.dart';
 import '../data/level_rules.dart';
+import '../widgets/auth_widgets.dart';
+import '../widgets/hex_widgets.dart';
+import '../widgets/jimmy_card.dart';
 import '../widgets/jimmy_top_bar.dart';
 
 // =========================================================
@@ -34,7 +38,7 @@ class LeaderboardPage extends StatefulWidget {
 class _LeaderboardPageState
     extends State<LeaderboardPage> {
   static const Color backgroundColor =
-      Color.fromARGB(255, 255, 237, 182);
+      Color(0xFFFFF9EC);
 
   static const Color darkColor =
       Color(0xFF161925);
@@ -86,7 +90,16 @@ class _LeaderboardPageState
       backgroundColor:
           backgroundColor,
 
-      body: Column(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Positioned.fill(
+            child: CustomPaint(
+              painter: AuthDotsPainter(),
+            ),
+          ),
+
+          Column(
         children: [
           const JimmyTopBar(
             current: JimmyNavPage.leaderboard,
@@ -148,6 +161,8 @@ class _LeaderboardPageState
               },
             ),
           ),
+        ],
+      ),
         ],
       ),
     );
@@ -243,26 +258,52 @@ class _LeaderboardPageState
                 CrossAxisAlignment.start,
             children: [
               // ---------- Header ----------
-              const Text(
-                'Leaderboard',
-                style: TextStyle(
-                  fontSize: 32,
-                  fontWeight:
-                      FontWeight.w800,
-                  color: darkColor,
-                ),
-              ),
+              Row(
+                children: [
+                  const HexBadge(
+                    size: 60,
+                    color: yellowColor,
+                    borderColor: darkColor,
+                    shadowColor: darkColor,
+                    child: Text(
+                      '🏆',
+                      style: TextStyle(
+                        fontSize: 26,
+                      ),
+                    ),
+                  ),
 
-              const SizedBox(
-                height: 6,
-              ),
+                  const SizedBox(
+                    width: 16,
+                  ),
 
-              const Text(
-                'The Top 15 Jimmy students with the most points. Updates live.',
-                style: TextStyle(
-                  color: greyText,
-                  fontSize: 15,
-                ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Leaderboard',
+                          style: GoogleFonts.fredoka(
+                            fontSize: 36,
+                            fontWeight: FontWeight.w700,
+                            color: darkColor,
+                            height: 1.1,
+                          ),
+                        ),
+                        const SizedBox(
+                          height: 4,
+                        ),
+                        const Text(
+                          'The Top 15 busiest bees in the Jimmy hive. Updates live.',
+                          style: TextStyle(
+                            color: greyText,
+                            fontSize: 15,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
 
               const SizedBox(
@@ -278,13 +319,7 @@ class _LeaderboardPageState
                     30,
                   ),
                   decoration:
-                      BoxDecoration(
-                    color: Colors.white,
-                    borderRadius:
-                        BorderRadius.circular(
-                      22,
-                    ),
-                  ),
+                      jimmyCardDecoration(),
                   child: const Column(
                     children: [
                       Text(
@@ -419,6 +454,7 @@ class _LeaderboardPageState
         16,
         0,
       ),
+      clipBehavior: Clip.antiAlias,
       decoration:
           BoxDecoration(
         color: darkColor,
@@ -426,18 +462,25 @@ class _LeaderboardPageState
             BorderRadius.circular(
           26,
         ),
+        boxShadow: const [BoxShadow(color: yellowColor, offset: Offset(0, 6))],
       ),
-      child: Column(
+      child: Stack(
         children: [
-          const Text(
-            '🏆  Top students',
-            style: TextStyle(
-              color: yellowColor,
-              fontWeight:
-                  FontWeight.w800,
-              fontSize: 13,
-              letterSpacing: 0.6,
+          const Positioned.fill(
+            child: CustomPaint(
+              painter: HoneycombPainter(),
             ),
+          ),
+
+          Column(
+        children: [
+          Text(
+                '🍯 Top of the hive',
+                style: GoogleFonts.fredoka(
+                  color: yellowColor,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 20,
+                ),
           ),
 
           const SizedBox(
@@ -507,6 +550,8 @@ class _LeaderboardPageState
           ),
         ],
       ),
+        ],
+      ),
     );
   }
 
@@ -565,44 +610,26 @@ class _LeaderboardPageState
         if (place == 1)
           const _BobbingCrown(),
 
-        Container(
-          width: avatarSize,
-          height: avatarSize,
-          alignment:
-              Alignment.center,
-          decoration:
-              BoxDecoration(
+        HexBadge(
+            size: avatarSize,
             color: avatar.color,
-            shape:
-                BoxShape.circle,
-            border: Border.all(
-              color: isMe
-                  ? yellowColor
-                  : Colors.white,
-              width: 3,
-            ),
+            borderColor: isMe
+                ? yellowColor
+                : Colors.white,
+            borderWidth: 3,
             // #1 glows a little.
-            boxShadow: place == 1
-                ? [
-                    BoxShadow(
-                      color: yellowColor
-                          .withValues(
-                        alpha: 0.5,
-                      ),
-                      blurRadius: 18,
-                      spreadRadius: 2,
-                    ),
-                  ]
+            glowColor: place == 1
+                ? yellowColor.withValues(
+                    alpha: 0.6,
+                  )
                 : null,
-          ),
-          child: Text(
-            avatar.emoji,
-            style: TextStyle(
-              fontSize:
-                  avatarSize * 0.48,
+            child: Text(
+              avatar.emoji,
+              style: TextStyle(
+                fontSize: avatarSize * 0.45,
+              ),
             ),
           ),
-        ),
 
         const SizedBox(
           height: 8,
@@ -746,12 +773,7 @@ class _LeaderboardPageState
               Text(
                 '#${entry.rank}',
                 style:
-                    const TextStyle(
-                  fontSize: 22,
-                  fontWeight:
-                      FontWeight.w900,
-                  color: darkColor,
-                ),
+                    GoogleFonts.fredoka(fontSize: 26, fontWeight: FontWeight.w700, color: darkColor),
               ),
               Text(
                 '${entry.displayPoints} pts',
@@ -802,10 +824,10 @@ class _LeaderboardPageState
           ),
           border: Border.all(
             color:
-                const Color(
-              0xFFEDE7D3,
-            ),
+                jimmyCardBorder,
+            width: 1.5,
           ),
+          boxShadow: const [BoxShadow(color: jimmyCardBorder, offset: Offset(0, 5))],
         ),
         child: Row(
           children: [
@@ -876,6 +898,7 @@ class _LeaderboardPageState
           color: yellowColor,
           width: 2,
         ),
+        boxShadow: const [BoxShadow(color: yellowColor, offset: Offset(0, 5))],
       ),
       child: Column(
         crossAxisAlignment:
@@ -1059,30 +1082,32 @@ class _LeaderboardPageState
         border: Border.all(
           color: isMe
               ? yellowColor
-              : Colors.transparent,
-          width: 2,
+              : jimmyCardBorder,
+          width: isMe ? 2 : 1.5,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: isMe
+                ? yellowColor
+                : jimmyCardBorder,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         children: [
-          Container(
-            width: 34,
-            height: 34,
-            alignment:
-                Alignment.center,
-            decoration:
-                const BoxDecoration(
-              color:
-                  Color(0xFFF8F6EE),
-              shape:
-                  BoxShape.circle,
-            ),
+          HexBadge(
+            size: 34,
+            color: entry.rank <= 10
+                ? softYellow
+                : const Color(0xFFF8F6EE),
+            borderColor: jimmyCardBorder,
+            borderWidth: 1.5,
             child: Text(
               '${entry.rank}',
-              style:
-                  const TextStyle(
-                fontWeight:
-                    FontWeight.w800,
+              style: GoogleFonts.fredoka(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
                 color: darkColor,
               ),
             ),
@@ -1092,21 +1117,14 @@ class _LeaderboardPageState
             width: 12,
           ),
 
-          Container(
-            width: 42,
-            height: 42,
-            alignment:
-                Alignment.center,
-            decoration:
-                BoxDecoration(
-              color: avatar.color,
-              shape:
-                  BoxShape.circle,
-            ),
+          HexBadge(
+            size: 44,
+            color: avatar.color,
+            borderColor: Colors.white,
+            borderWidth: 2,
             child: Text(
               avatar.emoji,
-              style:
-                  const TextStyle(
+              style: const TextStyle(
                 fontSize: 21,
               ),
             ),
@@ -1232,16 +1250,12 @@ class _LeaderboardPageState
                   BorderRadius.circular(
                 20,
               ),
+                border: Border.all(color: yellowColor, width: 1.5),
             ),
             child: Text(
               '${entry.displayPoints} pts',
               style:
-                  const TextStyle(
-                fontWeight:
-                    FontWeight.w800,
-                fontSize: 12,
-                color: darkColor,
-              ),
+                  GoogleFonts.fredoka(fontWeight: FontWeight.w700, fontSize: 14, color: darkColor),
             ),
           ),
         ],
