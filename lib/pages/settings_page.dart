@@ -11,6 +11,7 @@ import '../widgets/jimmy_top_bar.dart';
 
 import 'login_page.dart';
 import '../widgets/hex_widgets.dart';
+import '../widgets/jimmy_dialog.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -365,30 +366,23 @@ class _SettingsPageState extends State<SettingsPage> {
       showDialog<void>(
         context: context,
         builder: (context) {
-          return AlertDialog(
-            title: const Text(
-              'Password Reset Email Sent',
-            ),
-            content: Text(
-              'A password reset link has been sent to:\n\n$email',
-            ),
+          return JimmyDialog(
+            emoji: '📧',
+            title: 'Check your email',
+            subtitle: 'Password reset link sent',
             actions: [
-              ElevatedButton(
+              JimmyDialogButton(
+                label: 'OK, got it',
+                icon: Icons.check_rounded,
                 onPressed: () {
                   Navigator.pop(context);
                 },
-                style:
-                    ElevatedButton.styleFrom(
-                  backgroundColor:
-                      yellowColor,
-                  foregroundColor:
-                      darkColor,
-                ),
-                child: const Text(
-                  'OK',
-                ),
               ),
             ],
+            child: JimmyDialogMessage(
+              text: 'A password reset link has been sent to:\n\n$email',
+              note: "💡 Can't find it? Check your Spam or Promotions folder.",
+            ),
           );
         },
       );
@@ -411,44 +405,37 @@ class _SettingsPageState extends State<SettingsPage> {
         await showDialog<bool>(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          title: const Text(
-            'Log Out',
-          ),
-          content: const Text(
-            'Are you sure you want to log out from Jimmy?',
-          ),
+        return JimmyDialog(
+          emoji: '👋',
+          title: 'Log out?',
+          subtitle: 'Your progress is saved safely.',
           actions: [
-            TextButton(
+            JimmyDialogButton(
+              label: 'Cancel',
+              style: JimmyButtonStyle.plain,
               onPressed: () {
                 Navigator.pop(
                   context,
                   false,
                 );
               },
-              child: const Text(
-                'Cancel',
-              ),
             ),
-            ElevatedButton(
+            JimmyDialogButton(
+              label: 'Log out',
+              icon: Icons.logout_rounded,
+              style: JimmyButtonStyle.dark,
               onPressed: () {
                 Navigator.pop(
                   context,
                   true,
                 );
               },
-              style:
-                  ElevatedButton.styleFrom(
-                backgroundColor:
-                    darkColor,
-                foregroundColor:
-                    Colors.white,
-              ),
-              child: const Text(
-                'Log Out',
-              ),
             ),
           ],
+          child: const JimmyDialogMessage(
+            text: 'Are you sure you want to log out from Jimmy? '
+                'Jimmy will be waiting for you to come back! 🐝',
+          ),
         );
       },
     );

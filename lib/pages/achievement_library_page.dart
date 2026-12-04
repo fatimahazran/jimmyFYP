@@ -10,6 +10,7 @@ import '../widgets/auth_widgets.dart';
 import '../widgets/jimmy_card.dart';
 import '../widgets/jimmy_top_bar.dart';
 import '../widgets/hex_widgets.dart';
+import '../widgets/jimmy_dialog.dart';
 
 // =========================================================
 // ACHIEVEMENT LIBRARY PAGE
@@ -1229,92 +1230,147 @@ class _AchievementLibraryPageState
         await showDialog<String>(
       context: context,
       builder: (dialogContext) {
-        return SimpleDialog(
-          backgroundColor: Colors.white,
-          surfaceTintColor: Colors.white,
-          title: const Text(
-            '🎖️ Choose your title',
-            style: TextStyle(
-              fontWeight: FontWeight.w800,
+        return JimmyDialog(
+          emoji: '🎖️',
+          title: 'Choose your title',
+          subtitle: 'Shown next to your name on the leaderboard.',
+          actions: [
+            JimmyDialogButton(
+              label: 'Close',
+              style: JimmyButtonStyle.plain,
+              onPressed: () {
+                Navigator.pop(
+                  dialogContext,
+                );
+              },
             ),
-          ),
-          children: [
-            if (titles.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 8,
+          ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (titles.isEmpty)
+                const JimmyDialogMessage(
+                  text: 'You have no titles yet.',
+                  note: '🎖️ Unlock achievements with a title reward '
+                      '(e.g. Early Bird) to use them here.',
                 ),
-                child: Text(
-                  'Unlock achievements with a 🎖️ title reward '
-                  '(e.g. Early Bird) to use them here.',
-                  style: TextStyle(
-                    color: greyText,
-                  ),
-                ),
-              ),
 
-            for (final Achievement a in titles)
-              SimpleDialogOption(
-                onPressed: () {
-                  Navigator.pop(
-                    dialogContext,
-                    a.id,
-                  );
-                },
-                child: Row(
-                  children: [
-                    Text(
-                      a.emoji,
-                      style: const TextStyle(
-                        fontSize: 20,
+              for (final Achievement a in titles)
+                Padding(
+                  padding: const EdgeInsets.only(
+                    bottom: 10,
+                  ),
+                  child: Material(
+                    color: current == a.id
+                        ? softYellow
+                        : Colors.white,
+                    borderRadius: BorderRadius.circular(
+                      16,
+                    ),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(
+                        16,
                       ),
-                    ),
-                    const SizedBox(
-                      width: 10,
-                    ),
-                    Expanded(
-                      child: Text(
-                        a.title!,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
+                      onTap: () {
+                        Navigator.pop(
+                          dialogContext,
+                          a.id,
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(
+                            16,
+                          ),
+                          border: Border.all(
+                            color: current == a.id
+                                ? darkColor
+                                : jimmyCardBorder,
+                            width: current == a.id ? 2 : 1.5,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            AchievementBadge(
+                              achievement: a,
+                              unlocked: true,
+                              size: 44,
+                            ),
+                            const SizedBox(
+                              width: 12,
+                            ),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    a.title!,
+                                    style: GoogleFonts.fredoka(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                      color: darkColor,
+                                    ),
+                                  ),
+                                  Text(
+                                    'From: ${a.name}',
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      color: greyText,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            RarityChip(
+                              rarity: a.rarity,
+                              small: true,
+                            ),
+                            if (current == a.id) ...[
+                              const SizedBox(
+                                width: 8,
+                              ),
+                              const Icon(
+                                Icons.check_circle,
+                                size: 20,
+                                color: Color(0xFF30A46C),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                     ),
-                    RarityChip(
-                      rarity: a.rarity,
-                      small: true,
-                    ),
-                    if (current == a.id) ...[
-                      const SizedBox(
-                        width: 8,
-                      ),
-                      const Icon(
-                        Icons.check_circle,
-                        size: 18,
-                        color: Color(0xFF30A46C),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-
-            if (current.isNotEmpty)
-              SimpleDialogOption(
-                onPressed: () {
-                  Navigator.pop(
-                    dialogContext,
-                    '',
-                  );
-                },
-                child: const Text(
-                  'Remove my title',
-                  style: TextStyle(
-                    color: Color(0xFFB42318),
                   ),
                 ),
-              ),
-          ],
+
+              if (current.isNotEmpty)
+                TextButton.icon(
+                  onPressed: () {
+                    Navigator.pop(
+                      dialogContext,
+                      '',
+                    );
+                  },
+                  icon: const Icon(
+                    Icons.remove_circle_outline,
+                    size: 18,
+                  ),
+                  label: const Text(
+                    'Remove my title',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFFB42318),
+                  ),
+                ),
+            ],
+          ),
         );
       },
     );
@@ -1364,141 +1420,145 @@ class _AchievementLibraryPageState
             context,
             setDialogState,
           ) {
-            return AlertDialog(
-              backgroundColor: Colors.white,
-              surfaceTintColor: Colors.white,
-              title: Text(
-                '⭐ Choose up to $showcaseSize badges '
-                '(${selected.length}/$showcaseSize)',
-                style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 18,
+            return JimmyDialog(
+              emoji: '⭐',
+              title: 'Your showcase',
+              subtitle: 'Choose up to $showcaseSize badges to show off '
+                  '(${selected.length}/$showcaseSize chosen).',
+              maxWidth: 480,
+              actions: [
+                JimmyDialogButton(
+                  label: 'Cancel',
+                  style: JimmyButtonStyle.plain,
+                  onPressed: () {
+                    Navigator.pop(
+                      dialogContext,
+                    );
+                  },
                 ),
-              ),
-              content: SizedBox(
-                width: 420,
-                child: unlocked.isEmpty
-                    ? const Text(
-                        'Unlock your first achievement to add it here!',
-                        style: TextStyle(
-                          color: greyText,
-                        ),
-                      )
-                    : SingleChildScrollView(
-                        child: Wrap(
-                          spacing: 10,
-                          runSpacing: 10,
-                          children: [
-                            for (final Achievement a
-                                in unlocked)
-                              GestureDetector(
-                                onTap: () {
-                                  setDialogState(() {
-                                    if (selected.contains(
-                                      a.id,
-                                    )) {
-                                      selected.remove(
-                                        a.id,
-                                      );
-                                    } else if (selected
-                                            .length <
-                                        showcaseSize) {
-                                      selected.add(
-                                        a.id,
-                                      );
-                                    }
-                                  });
-                                },
-                                child: Container(
-                                  width: 120,
-                                  padding:
-                                      const EdgeInsets.all(
-                                    10,
-                                  ),
-                                  decoration: BoxDecoration(
+                JimmyDialogButton(
+                  label: 'Save showcase',
+                  icon: Icons.check_rounded,
+                  onPressed: unlocked.isEmpty
+                      ? null
+                      : () {
+                          Navigator.pop(
+                            dialogContext,
+                            selected,
+                          );
+                        },
+                ),
+              ],
+              child: unlocked.isEmpty
+                  ? const JimmyDialogMessage(
+                      text: 'Unlock your first achievement to add it here!',
+                    )
+                  : Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        for (final Achievement a in unlocked)
+                          GestureDetector(
+                            onTap: () {
+                              setDialogState(() {
+                                if (selected.contains(
+                                  a.id,
+                                )) {
+                                  selected.remove(
+                                    a.id,
+                                  );
+                                } else if (selected.length <
+                                    showcaseSize) {
+                                  selected.add(
+                                    a.id,
+                                  );
+                                }
+                              });
+                            },
+                            child: AnimatedContainer(
+                              duration: const Duration(
+                                milliseconds: 180,
+                              ),
+                              width: 124,
+                              padding: const EdgeInsets.all(
+                                10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: selected.contains(
+                                  a.id,
+                                )
+                                    ? softYellow
+                                    : Colors.white,
+                                borderRadius: BorderRadius.circular(
+                                  16,
+                                ),
+                                border: Border.all(
+                                  color: selected.contains(
+                                    a.id,
+                                  )
+                                      ? darkColor
+                                      : jimmyCardBorder,
+                                  width: 2,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
                                     color: selected.contains(
                                       a.id,
                                     )
-                                        ? softYellow
-                                        : const Color(
-                                            0xFFF8F6EE,
-                                          ),
-                                    borderRadius:
-                                        BorderRadius.circular(
-                                      14,
-                                    ),
-                                    border: Border.all(
-                                      color: selected.contains(
-                                        a.id,
-                                      )
-                                          ? darkColor
-                                          : Colors.transparent,
-                                      width: 2,
+                                        ? darkColor
+                                        : jimmyCardBorder,
+                                    offset: const Offset(
+                                      0,
+                                      4,
                                     ),
                                   ),
-                                  child: Column(
+                                ],
+                              ),
+                              child: Column(
+                                children: [
+                                  Stack(
+                                    clipBehavior: Clip.none,
                                     children: [
                                       AchievementBadge(
                                         achievement: a,
                                         unlocked: true,
-                                        size: 44,
+                                        size: 64,
                                       ),
-                                      const SizedBox(
-                                        height: 6,
-                                      ),
-                                      Text(
-                                        a.name,
-                                        textAlign:
-                                            TextAlign.center,
-                                        maxLines: 2,
-                                        overflow:
-                                            TextOverflow.ellipsis,
-                                        style:
-                                            const TextStyle(
-                                          fontSize: 11,
-                                          fontWeight:
-                                              FontWeight.w700,
+                                      if (selected.contains(
+                                        a.id,
+                                      ))
+                                        const Positioned(
+                                          right: -6,
+                                          top: -4,
+                                          child: Icon(
+                                            Icons.check_circle,
+                                            size: 22,
+                                            color: Color(0xFF30A46C),
+                                          ),
                                         ),
-                                      ),
                                     ],
                                   ),
-                                ),
+                                  const SizedBox(
+                                    height: 6,
+                                  ),
+                                  Text(
+                                    a.name,
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: darkColor,
+                                    ),
+                                  ),
+                                ],
                               ),
-                          ],
-                        ),
-                      ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    Navigator.pop(
-                      dialogContext,
-                    );
-                  },
-                  child: const Text(
-                    'Cancel',
-                  ),
-                ),
-                ElevatedButton(
-                  onPressed: () {
-                    Navigator.pop(
-                      dialogContext,
-                      selected,
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: yellowColor,
-                    foregroundColor: darkColor,
-                    elevation: 0,
-                  ),
-                  child: const Text(
-                    'Save showcase',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                      ],
                     ),
-                  ),
-                ),
-              ],
             );
           },
         );

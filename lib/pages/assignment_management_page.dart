@@ -13,6 +13,7 @@ import '../widgets/jimmy_top_bar.dart';
 import 'add_assignment_page.dart';
 import 'assignment_detail_page.dart';
 import '../widgets/hex_widgets.dart';
+import '../widgets/jimmy_dialog.dart';
 
 part 'assignment_management/helpers.dart';
 part 'assignment_management/sidebar.dart';
@@ -407,57 +408,50 @@ class _AssignmentManagementPageState
                 .toInt()
             : 0;
 
-    final String pointsNote =
+    final String? pointsNote =
         pointsEarned > 0
             ? '\n\n⭐ This assignment earned $pointsEarned points. '
                 'Deleting it will remove these points.'
-            : '';
+            : null;
 
     final bool? confirmed =
         await showDialog<bool>(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          title: const Text(
-            'Delete Assignment',
-          ),
-          content: Text(
-            'Are you sure you want to delete "$title"?\n\n'
-            'All progress history for this assignment will also be deleted.'
-            '$pointsNote',
-          ),
+        return JimmyDialog(
+          emoji: '🗑️',
+          title: 'Delete assignment?',
+          subtitle: 'This cannot be undone.',
+          badgeColor: const Color(0xFFFFD6D6),
           actions: [
-            TextButton(
+            JimmyDialogButton(
+              label: 'Cancel',
+              style: JimmyButtonStyle.plain,
               onPressed: () {
                 Navigator.pop(
                   context,
                   false,
                 );
               },
-              child: const Text(
-                'Cancel',
-              ),
             ),
-            ElevatedButton.icon(
+            JimmyDialogButton(
+              label: 'Delete',
+              icon: Icons.delete_outline,
+              style: JimmyButtonStyle.danger,
               onPressed: () {
                 Navigator.pop(
                   context,
                   true,
                 );
               },
-              icon: const Icon(
-                Icons.delete_outline,
-              ),
-              label: const Text(
-                'Delete',
-              ),
-              style:
-                  ElevatedButton.styleFrom(
-                backgroundColor: Colors.red,
-                foregroundColor: Colors.white,
-              ),
             ),
           ],
+          child: JimmyDialogMessage(
+            text: 'Are you sure you want to delete "$title"?\n\n'
+                'All progress history for this assignment will also be deleted.',
+            note: pointsNote,
+            noteColor: const Color(0xFFFFE8E8),
+          ),
         );
       },
     );

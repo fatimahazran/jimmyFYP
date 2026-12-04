@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../data/level_rules.dart';
 import '../data/points_rules.dart';
+import 'auth_widgets.dart';
 import 'hex_widgets.dart';
 
 // =========================================================
@@ -28,6 +30,12 @@ const Color _yellowColor =
 
 const Color _softYellow =
     Color.fromARGB(255, 255, 249, 224);
+
+const Color _cream =
+    Color(0xFFFFF9EC);
+
+const Color _honeyBorder =
+    Color(0xFFEDE3C8);
 
 Future<void> showPointsRewardDialog(
   BuildContext context, {
@@ -88,148 +96,256 @@ class _PointsRewardDialog extends StatelessWidget {
             : 0;
 
     return Dialog(
-      backgroundColor: Colors.white,
-      surfaceTintColor: Colors.white,
+      backgroundColor: _cream,
+      surfaceTintColor: _cream,
+      clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(
-          24,
+          28,
         ),
       ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(
-          maxWidth: 360,
+          maxWidth: 380,
         ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            24,
-            26,
-            24,
-            22,
-          ),
+        child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // ---------- Bouncing bee ----------
-              TweenAnimationBuilder<double>(
-                tween: Tween(
-                  begin: 0.4,
-                  end: 1,
-                ),
-                duration: const Duration(
-                  milliseconds: 700,
-                ),
-                curve: Curves.elasticOut,
-                builder: (context, scale, child) {
-                  return Transform.scale(
-                    scale: scale,
-                    child: child,
-                  );
-                },
-                child: Container(
-                  width: 68,
-                  height: 68,
-                  alignment: Alignment.center,
-                  decoration: const ShapeDecoration(color: _yellowColor, shape: HexagonBorder(),),
-                  child: const Text(
-                    '🐝',
-                    style: TextStyle(
-                      fontSize: 34,
-                    ),
+              // ---------- Header (dark hive) ----------
+              Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(0xFF232838),
+                      Color(0xFF12141D),
+                    ],
                   ),
                 ),
-              ),
-
-              const SizedBox(
-                height: 14,
-              ),
-
-              // ---------- Count-up total ----------
-              TweenAnimationBuilder<int>(
-                tween: IntTween(
-                  begin: 0,
-                  end: total,
-                ),
-                duration: const Duration(
-                  milliseconds: 900,
-                ),
-                curve: Curves.easeOutCubic,
-                builder: (context, value, _) {
-                  return Text(
-                    '+$value points',
-                    style: const TextStyle(
-                      fontSize: 30,
-                      fontWeight: FontWeight.w800,
-                      color: _darkColor,
-                    ),
-                  );
-                },
-              ),
-
-              const SizedBox(
-                height: 4,
-              ),
-
-              const Text(
-                'Nice work, keep it up!',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: _greyText,
-                ),
-              ),
-
-              const SizedBox(
-                height: 18,
-              ),
-
-              // ---------- Reward list ----------
-              for (int i = 0; i < rewards.length; i++)
-                _RewardRow(
-                  reward: rewards[i],
-                  delayIndex: i,
-                ),
-
-              const SizedBox(
-                height: 14,
-              ),
-
-              // ---------- Level bar ----------
-              _LevelBar(
-                after: after,
-                barStart: barStart,
-              ),
-
-              const SizedBox(
-                height: 20,
-              ),
-
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.pop(
-                      context,
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _yellowColor,
-                    foregroundColor: _darkColor,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(
-                        14,
+                child: Stack(
+                  children: [
+                    const Positioned.fill(
+                      child: CustomPaint(
+                        painter: HoneycombPainter(),
                       ),
                     ),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 15,
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        20,
+                        24,
+                        20,
+                        22,
+                      ),
+                      child: Column(
+                        children: [
+                          // Bouncing Jimmy
+                          TweenAnimationBuilder<double>(
+                            tween: Tween(
+                              begin: 0.4,
+                              end: 1,
+                            ),
+                            duration: const Duration(
+                              milliseconds: 700,
+                            ),
+                            curve: Curves.elasticOut,
+                            builder: (context, scale, child) {
+                              return Transform.scale(
+                                scale: scale,
+                                child: child,
+                              );
+                            },
+                            child: FloatingBee(
+                              child: HexBadge(
+                                size: 78,
+                                color: _yellowColor,
+                                glowColor: _yellowColor,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(
+                                    12,
+                                  ),
+                                  child: Image.asset(
+                                    'assets/images/bee.png',
+                                    fit: BoxFit.contain,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          const SizedBox(
+                            height: 12,
+                          ),
+
+                          // Count-up total
+                          TweenAnimationBuilder<int>(
+                            tween: IntTween(
+                              begin: 0,
+                              end: total,
+                            ),
+                            duration: const Duration(
+                              milliseconds: 900,
+                            ),
+                            curve: Curves.easeOutCubic,
+                            builder: (context, value, _) {
+                              return Text(
+                                '+$value points',
+                                style: GoogleFonts.fredoka(
+                                  fontSize: 34,
+                                  fontWeight: FontWeight.w700,
+                                  color: _yellowColor,
+                                  height: 1.1,
+                                ),
+                              );
+                            },
+                          ),
+
+                          const SizedBox(
+                            height: 4,
+                          ),
+
+                          const Text(
+                            'Nice work, keep buzzing! 🐝',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Color(0xFFD0D2D8),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  child: const Text(
-                    'Nice!',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                  ],
                 ),
+              ),
+
+              // ---------- Body (cream, dotted) ----------
+              Stack(
+                children: [
+                  const Positioned.fill(
+                    child: CustomPaint(
+                      painter: AuthDotsPainter(),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      20,
+                      18,
+                      20,
+                      20,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          '🍯 YOU EARNED',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1,
+                            color: Color(0xFFC98B1C),
+                          ),
+                        ),
+
+                        const SizedBox(
+                          height: 8,
+                        ),
+
+                        for (int i = 0; i < rewards.length; i++)
+                          _RewardRow(
+                            reward: rewards[i],
+                            delayIndex: i,
+                          ),
+
+                        const SizedBox(
+                          height: 8,
+                        ),
+
+                        // Level bar in a sticker card
+                        Container(
+                          padding: const EdgeInsets.all(
+                            14,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(
+                              16,
+                            ),
+                            border: Border.all(
+                              color: _honeyBorder,
+                              width: 1.5,
+                            ),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: _honeyBorder,
+                                offset: Offset(
+                                  0,
+                                  4,
+                                ),
+                              ),
+                            ],
+                          ),
+                          child: _LevelBar(
+                            after: after,
+                            barStart: barStart,
+                          ),
+                        ),
+
+                        const SizedBox(
+                          height: 20,
+                        ),
+
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(
+                              14,
+                            ),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: _darkColor,
+                                offset: Offset(
+                                  0,
+                                  4,
+                                ),
+                              ),
+                            ],
+                          ),
+                          child: ElevatedButton(
+                            onPressed: () {
+                              Navigator.pop(
+                                context,
+                              );
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: _yellowColor,
+                              foregroundColor: _darkColor,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  14,
+                                ),
+                                side: const BorderSide(
+                                  color: _darkColor,
+                                  width: 1.5,
+                                ),
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 15,
+                              ),
+                            ),
+                            child: const Text(
+                              'Nice!',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -297,9 +413,13 @@ class _RewardRow extends StatelessWidget {
           vertical: 11,
         ),
         decoration: BoxDecoration(
-          color: _softYellow,
+          color: Colors.white,
           borderRadius: BorderRadius.circular(
-            12,
+            14,
+          ),
+          border: Border.all(
+            color: _honeyBorder,
+            width: 1.5,
           ),
         ),
         child: Row(
@@ -326,12 +446,28 @@ class _RewardRow extends StatelessWidget {
               ),
             ),
 
-            Text(
-              '+${reward.points}',
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
-                color: _darkColor,
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: 4,
+              ),
+              decoration: BoxDecoration(
+                color: _softYellow,
+                borderRadius: BorderRadius.circular(
+                  20,
+                ),
+                border: Border.all(
+                  color: _yellowColor,
+                  width: 1.5,
+                ),
+              ),
+              child: Text(
+                '+${reward.points}',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: _darkColor,
+                ),
               ),
             ),
           ],
