@@ -23,6 +23,7 @@
     }
   },
   "hosting": {
+    "site": "jimmybee",
     "public": "build/web",
     "ignore": [
       "firebase.json",

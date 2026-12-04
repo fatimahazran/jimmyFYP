@@ -998,15 +998,9 @@ class _SettingsPageState extends State<SettingsPage> {
               columns = 6;
             }
 
-            // Laptop: keep the avatar tiles a friendly size
-            // instead of stretching across the whole card.
-            return Align(
-              alignment: Alignment.centerLeft,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: 780,
-                ),
-                child: GridView.builder(
+            // Full card width. On wide screens the tiles keep a
+            // fixed height so they don't become huge.
+            return GridView.builder(
               shrinkWrap: true,
               physics:
                   const NeverScrollableScrollPhysics(),
@@ -1020,6 +1014,8 @@ class _SettingsPageState extends State<SettingsPage> {
                     14,
                 mainAxisSpacing:
                     16,
+                mainAxisExtent:
+                    columns == 6 ? 140 : null,
                 childAspectRatio:
                     0.9,
               ),
@@ -1031,8 +1027,6 @@ class _SettingsPageState extends State<SettingsPage> {
                   avatarOptions[index],
                 );
               },
-            ),
-              ),
             );
           },
         ),

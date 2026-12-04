@@ -1497,8 +1497,14 @@ class _AchievementLibraryPageState
                   ? const JimmyDialogMessage(
                       text: 'Unlock your first achievement to add it here!',
                     )
-                  : Wrap(
-                      alignment: WrapAlignment.center,
+                  : LayoutBuilder(
+                      builder: (context, box) {
+                        // Fill the row evenly: 3 per row, 2 on very
+                        // small phones. The last row starts on the left.
+                        final int perRow = box.maxWidth >= 340 ? 3 : 2;
+                        final double tileWidth =
+                            (box.maxWidth - 10 * (perRow - 1)) / perRow;
+                        return Wrap(
                       spacing: 10,
                       runSpacing: 10,
                       children: [
@@ -1524,7 +1530,7 @@ class _AchievementLibraryPageState
                               duration: const Duration(
                                 milliseconds: 180,
                               ),
-                              width: 124,
+                              width: tileWidth,
                               padding: const EdgeInsets.all(
                                 10,
                               ),
@@ -1602,6 +1608,8 @@ class _AchievementLibraryPageState
                             ),
                           ),
                       ],
+                    );
+                      },
                     ),
             );
           },
