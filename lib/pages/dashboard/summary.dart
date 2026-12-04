@@ -4,56 +4,588 @@ part of '../dashboard_page.dart';
 
 extension _DashboardSummary on _DashboardPageState {
   // =========================================================
-  // WELCOME
+  // WELCOME HERO
+  // =========================================================
+  //
+  // Dark hive banner (same style as Login):
+  //   left  -> date, greeting, a smart line, quick buttons
+  //   right -> level, points and progress to the next level
   // =========================================================
 
-  Widget _buildWelcomeSection() {
+  Widget _buildWelcomeSection(
+    double width,
+    List<
+            QueryDocumentSnapshot<
+                Map<String, dynamic>>>
+        assignments,
+  ) {
+    final bool wide =
+        width >= 900;
+
+    final DateTime now =
+        DateTime.now();
+
+    final String name =
+        _isLoadingName
+            ? ''
+            : ', $_userName';
+
+    return Container(
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(
+          28,
+        ),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF232838),
+            Color(0xFF12141D),
+          ],
+        ),
+      ),
+      child: Stack(
+        children: [
+          const Positioned.fill(
+            child: CustomPaint(
+              painter: HoneycombPainter(),
+            ),
+          ),
+
+          // Big faded bee
+          Positioned(
+            right: wide ? 260 : -40,
+            bottom: -60,
+            child: Transform.rotate(
+              angle: -0.3,
+              child: ColorFiltered(
+                colorFilter: ColorFilter.mode(
+                  Colors.white.withValues(
+                    alpha: 0.04,
+                  ),
+                  BlendMode.srcIn,
+                ),
+                child: Image.asset(
+                  'assets/images/bee.png',
+                  width: 240,
+                  height: 240,
+                ),
+              ),
+            ),
+          ),
+
+          Padding(
+            padding: EdgeInsets.all(
+              width < 600 ? 22 : 34,
+            ),
+            child: wide
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: _heroText(
+                          now,
+                          name,
+                          assignments,
+                        ),
+                      ),
+
+                      const SizedBox(
+                        width: 28,
+                      ),
+
+                      SizedBox(
+                        width: 300,
+                        child: _heroLevelCard(),
+                      ),
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _heroText(
+                        now,
+                        name,
+                        assignments,
+                      ),
+
+                      const SizedBox(
+                        height: 24,
+                      ),
+
+                      _heroLevelCard(),
+                    ],
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// One friendly line based on the student's assignments.
+  String _heroLine(
+    List<
+            QueryDocumentSnapshot<
+                Map<String, dynamic>>>
+        assignments,
+  ) {
+    if (assignments.isEmpty) {
+      return 'Add your first assignment to start earning points and climbing levels.';
+    }
+
+    final DateTime now =
+        DateTime.now();
+
+    final DateTime today =
+        DateTime(
+      now.year,
+      now.month,
+      now.day,
+    );
+
+    final DateTime inSevenDays =
+        today.add(
+      const Duration(
+        days: 7,
+      ),
+    );
+
+    int dueSoon = 0;
+    int overdue = 0;
+
+    for (final document in assignments) {
+      final Map<String, dynamic> data =
+          document.data();
+
+      if (data['status'] == 'Completed') {
+        continue;
+      }
+
+      final dynamic value =
+          data['deadline'];
+
+      if (value is! Timestamp) {
+        continue;
+      }
+
+      final DateTime date =
+          value.toDate();
+
+      final DateTime day =
+          DateTime(
+        date.year,
+        date.month,
+        date.day,
+      );
+
+      if (day.isBefore(today)) {
+        overdue++;
+      } else if (!day.isAfter(inSevenDays)) {
+        dueSoon++;
+      }
+    }
+
+    if (overdue > 0) {
+      return overdue == 1
+          ? '1 assignment is past its deadline. Finish it to clear your hive!'
+          : '$overdue assignments are past their deadline. One step at a time, you can do it!';
+    }
+
+    if (dueSoon > 0) {
+      return dueSoon == 1
+          ? 'You have 1 assignment due in the next 7 days. Keep buzzing!'
+          : 'You have $dueSoon assignments due in the next 7 days. Keep buzzing!';
+    }
+
+    return 'No deadlines this week. A great time to get ahead and earn the early bonus!';
+  }
+
+  Widget _heroText(
+    DateTime now,
+    String name,
+    List<
+            QueryDocumentSnapshot<
+                Map<String, dynamic>>>
+        assignments,
+  ) {
     return Column(
-      crossAxisAlignment:
-          CrossAxisAlignment.start,
-
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          _isLoadingName
-              ? 'Welcome back!'
-              : 'Welcome back, $_userName!',
-
-          style:
-              const TextStyle(
-            fontSize:
-                38,
-
-            fontWeight:
-                FontWeight.w800,
-
-            color:
-                _DashboardPageState.darkColor,
+        // Date chip
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 6,
+          ),
+          decoration: BoxDecoration(
+            color: _DashboardPageState.yellowColor.withValues(
+              alpha: 0.1,
+            ),
+            borderRadius: BorderRadius.circular(
+              20,
+            ),
+            border: Border.all(
+              color: _DashboardPageState.yellowColor.withValues(
+                alpha: 0.4,
+              ),
+            ),
+          ),
+          child: Text(
+            '📅 ${friendlyDate(now)}',
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+            ),
           ),
         ),
 
         const SizedBox(
-          height:
-              5,
+          height: 16,
         ),
 
-        const Text(
-          'Start adding your assignments and track your progress here.',
-
-          style:
-              TextStyle(
-            fontSize:
-                15,
-
-            color:
-                Color.fromARGB(
-              255,
-              85,
-              96,
-              121,
-            ),
+        Text(
+          '${greetingForTime(now)}$name! 👋',
+          style: GoogleFonts.fredoka(
+            fontSize: 36,
+            fontWeight: FontWeight.w700,
+            height: 1.15,
+            color: Colors.white,
           ),
         ),
+
+        const SizedBox(
+          height: 10,
+        ),
+
+        Text(
+          _heroLine(
+            assignments,
+          ),
+          style: const TextStyle(
+            fontSize: 15,
+            height: 1.5,
+            color: Color(0xFFD4D7E0),
+          ),
+        ),
+
+        const SizedBox(
+          height: 22,
+        ),
+
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            _heroButton(
+              label: 'New assignment',
+              icon: Icons.add_rounded,
+              primary: true,
+              onTap: _openAddAssignmentPage,
+            ),
+            _heroButton(
+              label: 'View all assignments',
+              icon: Icons.assignment_rounded,
+              primary: false,
+              onTap: _openAssignmentManagement,
+            ),
+          ],
+        ),
       ],
+    );
+  }
+
+  Widget _heroButton({
+    required String label,
+    required IconData icon,
+    required bool primary,
+    required VoidCallback onTap,
+  }) {
+    final Widget button = Material(
+      color: primary
+          ? _DashboardPageState.yellowColor
+          : Colors.white.withValues(
+              alpha: 0.06,
+            ),
+      borderRadius: BorderRadius.circular(
+        14,
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(
+          14,
+        ),
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 18,
+            vertical: 13,
+          ),
+          decoration: primary
+              ? null
+              : BoxDecoration(
+                  borderRadius: BorderRadius.circular(
+                    14,
+                  ),
+                  border: Border.all(
+                    color: Colors.white.withValues(
+                      alpha: 0.25,
+                    ),
+                  ),
+                ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                icon,
+                size: 19,
+                color: primary
+                    ? _DashboardPageState.darkColor
+                    : Colors.white,
+              ),
+
+              const SizedBox(
+                width: 8,
+              ),
+
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  color: primary
+                      ? _DashboardPageState.darkColor
+                      : Colors.white,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (!primary) {
+      return button;
+    }
+
+    // Solid shadow, like the Login button.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(
+          14,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black,
+            offset: Offset(
+              0,
+              4,
+            ),
+          ),
+        ],
+      ),
+      child: button,
+    );
+  }
+
+  /// Level, points and progress to the next level.
+  Widget _heroLevelCard() {
+    final LevelInfo info =
+        levelForPoints(
+      _points,
+    );
+
+    return Container(
+      padding: const EdgeInsets.all(
+        20,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(
+          alpha: 0.06,
+        ),
+        borderRadius: BorderRadius.circular(
+          20,
+        ),
+        border: Border.all(
+          color: Colors.white.withValues(
+            alpha: 0.1,
+          ),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              FloatingBee(
+                child: Container(
+                  width: 50,
+                  height: 50,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(
+                    color: _DashboardPageState.yellowColor,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Text(
+                    info.current.emoji,
+                    style: const TextStyle(
+                      fontSize: 26,
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(
+                width: 12,
+              ),
+
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Level ${info.current.level}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFFB8BCC8),
+                      ),
+                    ),
+                    Text(
+                      info.current.name,
+                      style: GoogleFonts.fredoka(
+                        fontSize: 21,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(
+            height: 16,
+          ),
+
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              TweenAnimationBuilder<int>(
+                tween: IntTween(
+                  begin: 0,
+                  end: _points,
+                ),
+                duration: const Duration(
+                  milliseconds: 1000,
+                ),
+                curve: Curves.easeOutCubic,
+                builder: (context, value, _) {
+                  return Text(
+                    '$value',
+                    style: GoogleFonts.fredoka(
+                      fontSize: 32,
+                      fontWeight: FontWeight.w700,
+                      color: _DashboardPageState.yellowColor,
+                      height: 1,
+                    ),
+                  );
+                },
+              ),
+
+              const SizedBox(
+                width: 6,
+              ),
+
+              const Padding(
+                padding: EdgeInsets.only(
+                  bottom: 3,
+                ),
+                child: Text(
+                  'points',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFFB8BCC8),
+                  ),
+                ),
+              ),
+
+              const Spacer(),
+
+              if (_pointsToday > 0)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF5BBF7A).withValues(
+                      alpha: 0.18,
+                    ),
+                    borderRadius: BorderRadius.circular(
+                      20,
+                    ),
+                  ),
+                  child: Text(
+                    '+$_pointsToday today',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF8EE0A8),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+
+          const SizedBox(
+            height: 14,
+          ),
+
+          ClipRRect(
+            borderRadius: BorderRadius.circular(
+              20,
+            ),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(
+                begin: 0,
+                end: info.progress,
+              ),
+              duration: const Duration(
+                milliseconds: 1200,
+              ),
+              curve: Curves.easeOutCubic,
+              builder: (context, value, _) {
+                return LinearProgressIndicator(
+                  value: value,
+                  minHeight: 9,
+                  backgroundColor: Colors.white.withValues(
+                    alpha: 0.12,
+                  ),
+                  color: _DashboardPageState.yellowColor,
+                );
+              },
+            ),
+          ),
+
+          const SizedBox(
+            height: 8,
+          ),
+
+          Text(
+            info.isMaxLevel
+                ? 'Highest level reached 👑'
+                : '${info.pointsToNext} points to ${info.next!.emoji} ${info.next!.name}',
+            style: const TextStyle(
+              fontSize: 12,
+              color: Color(0xFFB8BCC8),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -183,6 +715,8 @@ extension _DashboardSummary on _DashboardPageState {
 
         icon:
             Icons.access_time,
+              accent:
+                  const Color(0xFFF0997B),
       ),
 
       _summaryCard(
@@ -194,6 +728,8 @@ extension _DashboardSummary on _DashboardPageState {
 
         icon:
             Icons.check_circle_outline,
+              accent:
+                  const Color(0xFF5BBF7A),
       ),
 
       _summaryCard(
@@ -205,6 +741,8 @@ extension _DashboardSummary on _DashboardPageState {
 
         icon:
             Icons.calendar_month_outlined,
+              accent:
+                  const Color(0xFF7BA7F0),
       ),
     ];
 
@@ -332,130 +870,126 @@ extension _DashboardSummary on _DashboardPageState {
     required String title,
     required String value,
     required IconData icon,
+    Color accent = _DashboardPageState.yellowColor,
   }) {
+    final int? number =
+        int.tryParse(
+      value,
+    );
+
+    const Color border =
+        Color(0xFFEDE3C8);
+
     return Container(
-      constraints:
-          const BoxConstraints(
-        minHeight:
-            125,
+      constraints: const BoxConstraints(
+        minHeight: 118,
       ),
-
-      padding:
-          const EdgeInsets.all(
-        24,
+      padding: const EdgeInsets.all(
+        22,
       ),
-
-      decoration:
-          BoxDecoration(
-        color:
-            _DashboardPageState.cardColor,
-
-        borderRadius:
-            BorderRadius.circular(
+      decoration: BoxDecoration(
+        color: _DashboardPageState.cardColor,
+        borderRadius: BorderRadius.circular(
           20,
         ),
-
-        boxShadow: [
+        border: Border.all(
+          color: border,
+          width: 1.5,
+        ),
+        // Solid "sticker" shadow, like the Login button.
+        boxShadow: const [
           BoxShadow(
-            color:
-                Colors.black
-                    .withValues(
-              alpha:
-                  0.04,
-            ),
-
-            blurRadius:
-                20,
-
-            offset:
-                const Offset(
+            color: border,
+            offset: Offset(
               0,
-              7,
+              5,
             ),
           ),
         ],
       ),
-
-      child:
-          Row(
+      child: Row(
         children: [
+          Container(
+            width: 54,
+            height: 54,
+            decoration: BoxDecoration(
+              color: accent.withValues(
+                alpha: 0.22,
+              ),
+              borderRadius: BorderRadius.circular(
+                16,
+              ),
+            ),
+            child: Icon(
+              icon,
+              color: _DashboardPageState.darkColor,
+              size: 26,
+            ),
+          ),
+
+          const SizedBox(
+            width: 16,
+          ),
+
           Expanded(
-            child:
-                Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
-
-              mainAxisAlignment:
-                  MainAxisAlignment.center,
-
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   title,
-
-                  style:
-                      const TextStyle(
-                    fontSize:
-                        15,
-
-                    color:
-                        _DashboardPageState.greyText,
-
-                    fontWeight:
-                        FontWeight.w600,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: _DashboardPageState.greyText,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
 
                 const SizedBox(
-                  height:
-                      8,
+                  height: 4,
                 ),
 
-                Text(
-                  value,
-
-                  style:
-                      const TextStyle(
-                    fontSize:
-                        34,
-
-                    fontWeight:
-                        FontWeight.w800,
-
-                    color:
-                        _DashboardPageState.darkColor,
-                  ),
-                ),
+                // Counts up when the Dashboard opens.
+                number == null
+                    ? Text(
+                        value,
+                        style: GoogleFonts.fredoka(
+                          fontSize: 34,
+                          fontWeight: FontWeight.w700,
+                          color: _DashboardPageState.darkColor,
+                        ),
+                      )
+                    : TweenAnimationBuilder<int>(
+                        tween: IntTween(
+                          begin: 0,
+                          end: number,
+                        ),
+                        duration: const Duration(
+                          milliseconds: 900,
+                        ),
+                        curve: Curves.easeOutCubic,
+                        builder: (context, shown, _) {
+                          return Text(
+                            '$shown',
+                            style: GoogleFonts.fredoka(
+                              fontSize: 34,
+                              fontWeight: FontWeight.w700,
+                              color: _DashboardPageState.darkColor,
+                            ),
+                          );
+                        },
+                      ),
               ],
             ),
           ),
 
+          // Small coloured dot as the card's accent.
           Container(
-            width:
-                55,
-
-            height:
-                55,
-
-            decoration:
-                BoxDecoration(
-              color:
-                  _DashboardPageState.yellowColor,
-
-              borderRadius:
-                  BorderRadius.circular(
-                17,
-              ),
-            ),
-
-            child:
-                Icon(
-              icon,
-
-              color:
-                  _DashboardPageState.darkColor,
-
-              size:
-                  28,
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(
+              color: accent,
+              shape: BoxShape.circle,
             ),
           ),
         ],

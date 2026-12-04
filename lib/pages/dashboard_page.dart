@@ -1,13 +1,17 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../data/leaderboard_service.dart';
 import '../data/achievements.dart';
 import '../data/user_stats.dart';
+import '../data/level_rules.dart';
+import '../data/motivation.dart';
 import '../widgets/achievement_widgets.dart';
+import '../widgets/auth_widgets.dart';
 import '../widgets/daily_checkin_card.dart';
 import '../widgets/jimmy_notifications.dart';
 import '../widgets/level_widgets.dart';
@@ -81,12 +85,7 @@ class _DashboardPageState extends State<DashboardPage> {
   // =========================================================
 
   static const Color backgroundColor =
-      Color.fromARGB(
-    255,
-    255,
-    237,
-    182,
-  );
+      Color(0xFFFFF9EC);
 
   static const Color cardColor =
       Colors.white;
@@ -535,11 +534,22 @@ class _DashboardPageState extends State<DashboardPage> {
       backgroundColor:
           backgroundColor,
 
-      body: Column(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Cream dotted background (lib/widgets/auth_widgets.dart)
+          const Positioned.fill(
+            child: CustomPaint(
+              painter: AuthDotsPainter(),
+            ),
+          ),
+
+          Column(
         children: [
           // Shared top bar (lib/widgets/jimmy_top_bar.dart)
           JimmyTopBar(
             showBackButton: false,
+            current: JimmyNavPage.dashboard,
             onProfileTap: _openSettings,
           ),
 
@@ -685,7 +695,10 @@ class _DashboardPageState extends State<DashboardPage> {
                                       .start,
 
                               children: [
-                                _buildWelcomeSection(),
+                                _buildWelcomeSection(
+                                  width,
+                                  assignments,
+                                ),
 
                                 const SizedBox(
                                   height:
@@ -735,6 +748,8 @@ class _DashboardPageState extends State<DashboardPage> {
               },
             ),
           ),
+        ],
+      ),
         ],
       ),
     );
