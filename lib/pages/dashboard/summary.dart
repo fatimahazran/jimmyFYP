@@ -835,30 +835,25 @@ extension _DashboardSummary on _DashboardPageState {
       );
     }
 
+    // Phone: 2 x 2 grid of compact cards.
+    Widget pair(Widget a, Widget b) {
+      return IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: a),
+            const SizedBox(width: 12),
+            Expanded(child: b),
+          ],
+        ),
+      );
+    }
+
     return Column(
       children: [
-        cards[0],
-
-        const SizedBox(
-          height:
-              15,
-        ),
-
-        cards[1],
-
-        const SizedBox(
-          height:
-              15,
-        ),
-
-        cards[2],
-
-        const SizedBox(
-          height:
-              15,
-        ),
-
-        cards[3],
+        pair(cards[0], cards[1]),
+        const SizedBox(height: 12),
+        pair(cards[2], cards[3]),
       ],
     );
   }
@@ -876,6 +871,115 @@ extension _DashboardSummary on _DashboardPageState {
 
     const Color border =
         Color(0xFFEDE3C8);
+
+    // Phones show the cards 2 per row, stacked inside.
+    final bool compact =
+        MediaQuery.sizeOf(context).width < 700;
+
+    final Widget numberText = number == null
+        ? Text(
+            value,
+            style: GoogleFonts.fredoka(
+              fontSize: compact ? 28 : 34,
+              fontWeight: FontWeight.w700,
+              color: _DashboardPageState.darkColor,
+            ),
+          )
+        : TweenAnimationBuilder<int>(
+            tween: IntTween(
+              begin: 0,
+              end: number,
+            ),
+            duration: const Duration(
+              milliseconds: 900,
+            ),
+            curve: Curves.easeOutCubic,
+            builder: (context, shown, _) {
+              return Text(
+                '$shown',
+                style: GoogleFonts.fredoka(
+                  fontSize: compact ? 28 : 34,
+                  fontWeight: FontWeight.w700,
+                  color: _DashboardPageState.darkColor,
+                ),
+              );
+            },
+          );
+
+    if (compact) {
+      return Container(
+        padding: const EdgeInsets.all(
+          14,
+        ),
+        decoration: BoxDecoration(
+          color: _DashboardPageState.cardColor,
+          borderRadius: BorderRadius.circular(
+            18,
+          ),
+          border: Border.all(
+            color: border,
+            width: 1.5,
+          ),
+          boxShadow: const [
+            BoxShadow(
+              color: border,
+              offset: Offset(
+                0,
+                4,
+              ),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(
+                      alpha: 0.22,
+                    ),
+                    borderRadius: BorderRadius.circular(
+                      12,
+                    ),
+                  ),
+                  child: Icon(
+                    icon,
+                    color: _DashboardPageState.darkColor,
+                    size: 20,
+                  ),
+                ),
+                const Spacer(),
+                Container(
+                  width: 9,
+                  height: 9,
+                  decoration: ShapeDecoration(
+                    color: accent,
+                    shape: const HexagonBorder(),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(
+              height: 10,
+            ),
+            numberText,
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 12.5,
+                height: 1.25,
+                color: _DashboardPageState.greyText,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     return Container(
       constraints: const BoxConstraints(
@@ -947,35 +1051,7 @@ extension _DashboardSummary on _DashboardPageState {
                 ),
 
                 // Counts up when the Dashboard opens.
-                number == null
-                    ? Text(
-                        value,
-                        style: GoogleFonts.fredoka(
-                          fontSize: 34,
-                          fontWeight: FontWeight.w700,
-                          color: _DashboardPageState.darkColor,
-                        ),
-                      )
-                    : TweenAnimationBuilder<int>(
-                        tween: IntTween(
-                          begin: 0,
-                          end: number,
-                        ),
-                        duration: const Duration(
-                          milliseconds: 900,
-                        ),
-                        curve: Curves.easeOutCubic,
-                        builder: (context, shown, _) {
-                          return Text(
-                            '$shown',
-                            style: GoogleFonts.fredoka(
-                              fontSize: 34,
-                              fontWeight: FontWeight.w700,
-                              color: _DashboardPageState.darkColor,
-                            ),
-                          );
-                        },
-                      ),
+                numberText,
               ],
             ),
           ),

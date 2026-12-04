@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'firebase_options.dart';
 import 'pages/login_page.dart';
 import 'pages/dashboard_page.dart';
+import 'widgets/auth_widgets.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -54,11 +55,7 @@ class AuthGate extends StatelessWidget {
       builder: (context, snapshot) {
         if (snapshot.connectionState !=
             ConnectionState.done) {
-          return const Scaffold(
-            body: Center(
-              child: CircularProgressIndicator(),
-            ),
-          );
+          return const _AuthLoading();
         }
 
         if (snapshot.data != null) {
@@ -67,6 +64,47 @@ class AuthGate extends StatelessWidget {
 
         return const LoginPage();
       },
+    );
+  }
+}
+
+/// Shown for a moment while Firebase checks the login.
+class _AuthLoading extends StatelessWidget {
+  const _AuthLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      backgroundColor: Color(0xFFFFF9EC),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          CustomPaint(
+            painter: AuthDotsPainter(),
+          ),
+          Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                JimmyLogo(
+                  textColor: Color(0xFF161925),
+                ),
+                SizedBox(
+                  height: 24,
+                ),
+                SizedBox(
+                  width: 28,
+                  height: 28,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 3,
+                    color: Color(0xFF161925),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

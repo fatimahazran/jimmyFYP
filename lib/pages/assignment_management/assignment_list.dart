@@ -26,14 +26,13 @@ extension _AssignmentList on _AssignmentManagementPageState {
         children: [
           Padding(
             padding:
-                const EdgeInsets.all(
-              25,
+                EdgeInsets.all(
+              jimmyCardPadding(context),
             ),
 
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
+            child: JimmyHeaderRow(
+              breakpoint: 380,
+              title: Column(
                     crossAxisAlignment:
                         CrossAxisAlignment
                             .start,
@@ -46,9 +45,8 @@ extension _AssignmentList on _AssignmentManagementPageState {
                     ),
                     ],
                   ),
-                ),
 
-                ElevatedButton.icon(
+                action: ElevatedButton.icon(
                   onPressed:
                       _openAddAssignmentPage,
                   icon:
@@ -75,7 +73,6 @@ extension _AssignmentList on _AssignmentManagementPageState {
                         ),
                   ),
                 ),
-              ],
             ),
           ),
 
@@ -89,6 +86,48 @@ extension _AssignmentList on _AssignmentManagementPageState {
                 context,
                 constraints,
               ) {
+                // Tablet: 2 cards per row.
+                if (constraints.maxWidth >= 560 &&
+                    constraints.maxWidth < 800) {
+                  return Column(
+                    children: [
+                      for (int i = 0;
+                          i < assignments.length;
+                          i += 2) ...[
+                        if (i > 0)
+                          const Divider(
+                            height: 1,
+                            color: jimmyCardBorder,
+                          ),
+                        IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment:
+                                CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(
+                                child: _buildMobileAssignmentCard(
+                                  assignments[i],
+                                ),
+                              ),
+                              const VerticalDivider(
+                                width: 1,
+                                color: jimmyCardBorder,
+                              ),
+                              Expanded(
+                                child: i + 1 < assignments.length
+                                    ? _buildMobileAssignmentCard(
+                                        assignments[i + 1],
+                                      )
+                                    : const SizedBox(),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  );
+                }
+
                 if (constraints
                         .maxWidth <
                     800) {
@@ -317,7 +356,12 @@ extension _AssignmentList on _AssignmentManagementPageState {
                   height: 9,
                 ),
 
-                Text(
+                Padding(
+                  // Keeps long titles away from the deadline.
+                  padding: const EdgeInsets.only(
+                    right: 18,
+                  ),
+                  child: Text(
                   title,
                   maxLines: 2,
                   overflow:
@@ -329,6 +373,7 @@ extension _AssignmentList on _AssignmentManagementPageState {
                         FontWeight.w700,
                     color: _AssignmentManagementPageState.darkColor,
                   ),
+                ),
                 ),
               ],
             ),
@@ -540,7 +585,7 @@ extension _AssignmentList on _AssignmentManagementPageState {
     return Padding(
       padding:
           const EdgeInsets.all(
-        22,
+        18,
       ),
 
       child: Column(
@@ -582,35 +627,76 @@ extension _AssignmentList on _AssignmentManagementPageState {
             height: 12,
           ),
 
-          Text(
-            'Deadline: ${_formatDate(deadline)}',
-            style:
-                const TextStyle(
-              fontWeight:
-                  FontWeight.w600,
-            ),
-          ),
-
-          const SizedBox(
-            height: 4,
-          ),
-
-          Text(
-            _deadlineMessage(
-              deadline,
-            ),
-            style: TextStyle(
-              color:
-                  _deadlineColor(
-                deadline,
-                status,
+          // Deadline on the left, actions on the right.
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Deadline: ${_formatDate(deadline)}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(
+                      height: 3,
+                    ),
+                    Text(
+                      _deadlineMessage(
+                        deadline,
+                      ),
+                      style: TextStyle(
+                        color: _deadlineColor(
+                          deadline,
+                          status,
+                        ),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              fontSize: 12,
-            ),
+              _actionButton(
+                icon: Icons.visibility_outlined,
+                tooltip: 'View',
+                onPressed: () {
+                  _viewAssignment(
+                    document,
+                  );
+                },
+              ),
+              const SizedBox(
+                width: 6,
+              ),
+              _actionButton(
+                icon: Icons.edit_outlined,
+                tooltip: 'Edit',
+                onPressed: () {
+                  _editAssignment(
+                    document,
+                  );
+                },
+              ),
+              const SizedBox(
+                width: 6,
+              ),
+              _actionButton(
+                icon: Icons.delete_outline,
+                tooltip: 'Delete',
+                onPressed: () {
+                  _deleteAssignment(
+                    document,
+                  );
+                },
+              ),
+            ],
           ),
 
           const SizedBox(
-            height: 20,
+            height: 16,
           ),
 
           Row(
@@ -656,56 +742,6 @@ extension _AssignmentList on _AssignmentManagementPageState {
                     : _AssignmentManagementPageState.yellowColor,
           ),
 
-          const SizedBox(
-            height: 18,
-          ),
-
-          Row(
-            mainAxisAlignment:
-                MainAxisAlignment.end,
-            children: [
-              _actionButton(
-                icon:
-                    Icons.visibility_outlined,
-                tooltip: 'View',
-                onPressed: () {
-                  _viewAssignment(
-                    document,
-                  );
-                },
-              ),
-
-              const SizedBox(
-                width: 8,
-              ),
-
-              _actionButton(
-                icon:
-                    Icons.edit_outlined,
-                tooltip: 'Edit',
-                onPressed: () {
-                  _editAssignment(
-                    document,
-                  );
-                },
-              ),
-
-              const SizedBox(
-                width: 8,
-              ),
-
-              _actionButton(
-                icon:
-                    Icons.delete_outline,
-                tooltip: 'Delete',
-                onPressed: () {
-                  _deleteAssignment(
-                    document,
-                  );
-                },
-              ),
-            ],
-          ),
         ],
       ),
     );

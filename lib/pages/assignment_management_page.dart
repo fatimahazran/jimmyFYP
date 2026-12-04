@@ -1267,21 +1267,25 @@ class _AssignmentManagementPageState
       );
     }
 
+    // Phone: 2 x 2 grid.
+    Widget pair(Widget a, Widget b) {
+      return IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: a),
+            const SizedBox(width: 12),
+            Expanded(child: b),
+          ],
+        ),
+      );
+    }
+
     return Column(
       children: [
-        cards[0],
-        const SizedBox(
-          height: 15,
-        ),
-        cards[1],
-        const SizedBox(
-          height: 15,
-        ),
-        cards[2],
-        const SizedBox(
-          height: 15,
-        ),
-        cards[3],
+        pair(cards[0], cards[1]),
+        const SizedBox(height: 12),
+        pair(cards[2], cards[3]),
       ],
     );
   }
@@ -1300,9 +1304,13 @@ class _AssignmentManagementPageState
       value,
     );
 
+    // Smaller cards on phones (2 per row).
+    final bool compact =
+        MediaQuery.sizeOf(context).width < 650;
+
     final TextStyle valueStyle =
         GoogleFonts.fredoka(
-      fontSize: 34,
+      fontSize: compact ? 28 : 34,
       fontWeight: FontWeight.w700,
       color: darkColor,
       height: 1.1,
@@ -1310,11 +1318,11 @@ class _AssignmentManagementPageState
 
     return Container(
       width: double.infinity,
-      constraints: const BoxConstraints(
-        minHeight: 150,
+      constraints: BoxConstraints(
+        minHeight: compact ? 0 : 150,
       ),
-      padding: const EdgeInsets.all(
-        22,
+      padding: EdgeInsets.all(
+        compact ? 14 : 22,
       ),
       decoration: highlighted
           ? BoxDecoration(
@@ -1341,8 +1349,8 @@ class _AssignmentManagementPageState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 48,
-            height: 48,
+            width: compact ? 38 : 48,
+            height: compact ? 38 : 48,
             decoration: BoxDecoration(
               color: highlighted
                   ? Colors.white.withValues(
@@ -1358,12 +1366,12 @@ class _AssignmentManagementPageState
             child: Icon(
               icon,
               color: darkColor,
-              size: 24,
+              size: compact ? 20 : 24,
             ),
           ),
 
-          const SizedBox(
-            height: 16,
+          SizedBox(
+            height: compact ? 10 : 16,
           ),
 
           Text(
@@ -1413,7 +1421,7 @@ class _AssignmentManagementPageState
           Text(
             subtitle,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: compact ? 12 : 13,
               color: highlighted
                   ? darkColor
                   : greyText,

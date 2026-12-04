@@ -94,8 +94,18 @@ class AssignmentDetailPage extends StatelessWidget {
     BuildContext context,
     String link,
   ) async {
+    final Uri? parsed =
+        Uri.tryParse(link.trim());
+
+    // SECURITY: only open normal web links
+    // (blocks javascript:, file:, data: ...).
     final Uri? uri =
-        Uri.tryParse(link);
+        parsed != null &&
+                (parsed.scheme == 'https' ||
+                    parsed.scheme == 'http') &&
+                parsed.host.isNotEmpty
+            ? parsed
+            : null;
 
     if (uri == null) {
       ScaffoldMessenger.of(context)

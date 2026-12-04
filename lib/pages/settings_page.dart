@@ -998,7 +998,15 @@ class _SettingsPageState extends State<SettingsPage> {
               columns = 6;
             }
 
-            return GridView.builder(
+            // Laptop: keep the avatar tiles a friendly size
+            // instead of stretching across the whole card.
+            return Align(
+              alignment: Alignment.centerLeft,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: 780,
+                ),
+                child: GridView.builder(
               shrinkWrap: true,
               physics:
                   const NeverScrollableScrollPhysics(),
@@ -1023,6 +1031,8 @@ class _SettingsPageState extends State<SettingsPage> {
                   avatarOptions[index],
                 );
               },
+            ),
+              ),
             );
           },
         ),

@@ -940,11 +940,18 @@ class _AchievementLibraryPageState
                       in items)
                     SizedBox(
                       width: tileWidth,
-                      // Same height for every card
-                      height: 360,
+                      // Same height for every card.
+                      // Phone (1 column): shorter, side-by-side tile.
+                      // Wider tiles need less height for the text.
+                      height: columns == 1
+                          ? 220
+                          : tileWidth >= 240
+                              ? 320
+                              : 360,
                       child: _buildTile(
                         item,
                         userData,
+                        horizontal: columns == 1,
                       ),
                     ),
                 ],
@@ -958,8 +965,9 @@ class _AchievementLibraryPageState
 
   Widget _buildTile(
     AchievementProgress item,
-    Map<String, dynamic> userData,
-  ) {
+    Map<String, dynamic> userData, {
+    bool horizontal = false,
+  }) {
     final Achievement achievement =
         item.achievement;
 
@@ -971,81 +979,7 @@ class _AchievementLibraryPageState
     final bool hidden =
         item.isHidden;
 
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(
-          20,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: item.unlocked
-                ? rarity.color.withValues(
-                    alpha: 0.55,
-                  )
-                : jimmyCardBorder,
-            offset: const Offset(
-              0,
-              5,
-            ),
-          ),
-        ],
-      ),
-      child: Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(
-        20,
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(
-          20,
-        ),
-        onTap: () {
-          showAchievementDetail(
-            context,
-            progress: item,
-            userData: userData,
-          );
-        },
-        child: Container(
-          padding: const EdgeInsets.all(
-            16,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(
-              20,
-            ),
-            border: Border.all(
-            color: item.unlocked
-                ? rarity.color
-                : jimmyCardBorder,
-            width: item.unlocked ? 2 : 1.5,
-          ),
-          ),
-          child: Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
-                children: [
-                  AchievementBadge(
-                    achievement: achievement,
-                    unlocked: item.unlocked,
-                    size: 78,
-                  ),
-                  const Spacer(),
-                  RarityChip(
-                    rarity: achievement.rarity,
-                    small: true,
-                  ),
-                ],
-              ),
-
-              const SizedBox(
-                height: 10,
-              ),
-
+    final List<Widget> tileDetails = [
               Text(
                 hidden
                     ? '??? Secret badge'
@@ -1194,6 +1128,116 @@ class _AchievementLibraryPageState
                   ),
                 ),
               ],
+    ];
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(
+          20,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: item.unlocked
+                ? rarity.color.withValues(
+                    alpha: 0.55,
+                  )
+                : jimmyCardBorder,
+            offset: const Offset(
+              0,
+              5,
+            ),
+          ),
+        ],
+      ),
+      child: Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(
+        20,
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(
+          20,
+        ),
+        onTap: () {
+          showAchievementDetail(
+            context,
+            progress: item,
+            userData: userData,
+          );
+        },
+        child: Container(
+          padding: const EdgeInsets.all(
+            16,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(
+              20,
+            ),
+            border: Border.all(
+            color: item.unlocked
+                ? rarity.color
+                : jimmyCardBorder,
+            width: item.unlocked ? 2 : 1.5,
+          ),
+          ),
+          child: horizontal
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+
+                    Column(
+                      children: [
+                        AchievementBadge(
+                          achievement: achievement,
+                          unlocked: item.unlocked,
+                          size: 72,
+                        ),
+                        const SizedBox(
+                          height: 8,
+                        ),
+                        RarityChip(
+                          rarity: achievement.rarity,
+                          small: true,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(
+                      width: 14,
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: tileDetails,
+                      ),
+                    ),
+                  ],
+                )
+              : Column(
+            crossAxisAlignment:
+                CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment:
+                    CrossAxisAlignment.start,
+                children: [
+                  AchievementBadge(
+                    achievement: achievement,
+                    unlocked: item.unlocked,
+                    size: 78,
+                  ),
+                  const Spacer(),
+                  RarityChip(
+                    rarity: achievement.rarity,
+                    small: true,
+                  ),
+                ],
+              ),
+
+              const SizedBox(
+                height: 10,
+              ),
+
+              ...tileDetails,
             ],
           ),
         ),

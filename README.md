@@ -48,3 +48,27 @@ The point values and level thresholds are each defined in one place:
    ```
 
 The app is connected to the Firebase project `jimmy-fyp`. To use your own Firebase project instead, run `flutterfire configure`.
+
+## Testing
+
+```bash
+flutter analyze   # code check
+flutter test      # 41 automated tests (points, achievements, stats, levels)
+```
+
+## Deploy (Firebase Hosting)
+
+The website is hosted at **https://jimmy-fyp.web.app**. You need the [Firebase CLI](https://firebase.google.com/docs/cli) and must be logged in (`firebase login`).
+
+```bash
+flutter build web                      # 1. build the website into build/web
+firebase deploy --dry-run              # 2. optional: check everything, publishes nothing
+firebase deploy --only hosting         # 3. publish the website
+firebase deploy --only firestore:rules # 4. publish the security rules (when changed)
+```
+
+`firestore.rules` in this repo is the source of truth for the live rules. Step 4 replaces the rules in the Firebase Console.
+
+## Security
+
+See [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md).

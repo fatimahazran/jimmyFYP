@@ -121,3 +121,74 @@ Widget jimmySectionTitle({
     ],
   );
 }
+
+// =========================================================
+// RESPONSIVE HELPERS (phone / tablet / laptop)
+// =========================================================
+//
+//   phone   : narrower than 600
+//   tablet  : 600 – 1023
+//   laptop  : 1024 and wider
+// =========================================================
+
+bool isPhoneWidth(double width) => width < 600;
+
+bool isTabletWidth(double width) => width >= 600 && width < 1024;
+
+/// Inner padding for big cards: smaller on phones.
+double jimmyCardPadding(BuildContext context) {
+  final double width = MediaQuery.sizeOf(context).width;
+
+  return width < 600 ? 18 : (width < 1024 ? 24 : 30);
+}
+
+/// Section title with a button on the right.
+/// On narrow cards the button moves under the title,
+/// so the title never gets squeezed.
+class JimmyHeaderRow extends StatelessWidget {
+  final Widget title;
+  final Widget action;
+
+  /// Below this card width the button goes underneath.
+  final double breakpoint;
+
+  const JimmyHeaderRow({
+    super.key,
+    required this.title,
+    required this.action,
+    this.breakpoint = 460,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < breakpoint) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              title,
+              const SizedBox(
+                height: 12,
+              ),
+              action,
+            ],
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: title,
+            ),
+            const SizedBox(
+              width: 15,
+            ),
+            action,
+          ],
+        );
+      },
+    );
+  }
+}

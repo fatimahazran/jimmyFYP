@@ -23,8 +23,8 @@ extension _DashboardAssignments on _DashboardPageState {
       ),
 
       padding:
-          const EdgeInsets.all(
-        30,
+          EdgeInsets.all(
+        jimmyCardPadding(context),
       ),
 
       decoration:
@@ -36,26 +36,15 @@ extension _DashboardAssignments on _DashboardPageState {
             CrossAxisAlignment.start,
 
         children: [
-          Row(
-            crossAxisAlignment:
-                CrossAxisAlignment.start,
-
-            children: [
-              Expanded(
-                child: jimmySectionTitle(
+          JimmyHeaderRow(
+            title: jimmySectionTitle(
                   emoji: '📚',
                   title: 'Assignment Progress',
                   subtitle: 'Track how close you are to finishing your active tasks.',
                   accent: const Color(0xFF7BA7F0),
                 ),
-              ),
 
-              const SizedBox(
-                width:
-                    15,
-              ),
-
-              ElevatedButton.icon(
+            action: ElevatedButton.icon(
                 onPressed:
                     _openAddAssignmentPage,
 
@@ -90,7 +79,6 @@ extension _DashboardAssignments on _DashboardPageState {
                   ),
                 ),
               ),
-            ],
           ),
 
           const SizedBox(
