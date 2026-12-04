@@ -6,6 +6,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../data/achievements.dart';
 import '../data/avatar_options.dart';
 import '../data/level_rules.dart';
+import '../pages/achievement_library_page.dart';
+import '../pages/assignment_management_page.dart';
+import '../pages/journal_page.dart';
+import '../pages/leaderboard_page.dart';
 import '../pages/settings_page.dart';
 import 'jimmy_notifications.dart';
 
@@ -27,8 +31,75 @@ import 'jimmy_notifications.dart';
 //   JimmyTopBar(backEnabled: !_isSaving)         -> block back while saving
 // =========================================================
 
+/// The main pages in the top bar menu.
+enum JimmyNavPage {
+  dashboard,
+  assignments,
+  leaderboard,
+  achievements,
+  journal,
+
+  /// A page that is not in the menu (e.g. Settings).
+  none,
+}
+
+class _NavItem {
+  final JimmyNavPage page;
+  final String label;
+  final String description;
+  final IconData icon;
+
+  const _NavItem({
+    required this.page,
+    required this.label,
+    required this.description,
+    required this.icon,
+  });
+}
+
+const List<_NavItem> _navItems = [
+  _NavItem(
+    page: JimmyNavPage.dashboard,
+    label: 'Dashboard',
+    description: 'Your overview, points and check-in',
+    icon: Icons.space_dashboard_rounded,
+  ),
+  _NavItem(
+    page: JimmyNavPage.assignments,
+    label: 'Assignments',
+    description: 'All your assignments and calendar',
+    icon: Icons.assignment_rounded,
+  ),
+  _NavItem(
+    page: JimmyNavPage.leaderboard,
+    label: 'Leaderboard',
+    description: 'Top students this semester',
+    icon: Icons.leaderboard_rounded,
+  ),
+  _NavItem(
+    page: JimmyNavPage.achievements,
+    label: 'Achievements',
+    description: 'Badges, titles and your showcase',
+    icon: Icons.emoji_events_rounded,
+  ),
+  _NavItem(
+    page: JimmyNavPage.journal,
+    label: 'Journal',
+    description: 'Your daily check-ins and diary',
+    icon: Icons.menu_book_rounded,
+  ),
+];
+
 class JimmyTopBar extends StatefulWidget {
   final bool showBackButton;
+
+  /// Which menu item is highlighted.
+  final JimmyNavPage current;
+
+  /// True on pages inside a section (e.g. Add Assignment,
+  /// Assignment Detail): the item is highlighted, and
+  /// tapping it still goes to the section's main page.
+  final bool onSubPage;
 
   /// Set to false to temporarily block the back button
   /// (e.g. while an assignment is being saved).
@@ -45,6 +116,8 @@ class JimmyTopBar extends StatefulWidget {
   const JimmyTopBar({
     super.key,
     this.showBackButton = true,
+    this.current = JimmyNavPage.none,
+    this.onSubPage = false,
     this.backEnabled = true,
     this.onProfileTap,
     this.openSettingsOnProfileTap = true,
@@ -119,6 +192,16 @@ class _JimmyTopBarState
         final bool small =
             constraints.maxWidth <
                 600;
+
+        // Menu style by width:
+        //   >= 1250  icons + labels in the bar
+        //   >= 900   icons only (with tooltips)
+        //   < 900    "Menu" button -> bottom sheet
+        final bool navLabels =
+            constraints.maxWidth >= 1250;
+
+        final bool navInBar =
+            constraints.maxWidth >= 900;
 
         return Container(
           height: 78,
@@ -259,7 +342,30 @@ class _JimmyTopBarState
                 ),
               ),
 
-              const Spacer(),
+              // Main menu (wide screens)
+              Expanded(
+                child: navInBar
+                    ? Center(
+                        child: _buildNavLinks(
+                          showLabels: navLabels,
+                        ),
+                      )
+                    : const SizedBox(),
+              ),
+
+              // Menu button (narrow screens)
+              if (!navInBar) ...[
+                _iconButton(
+                  icon: Icons.menu_rounded,
+                  tooltip: 'Menu',
+                  onTap: _openNavSheet,
+                ),
+
+                SizedBox(
+                  width:
+                      small ? 8 : 14,
+                ),
+              ],
 
               // Notifications bell + red badge
               // (lib/widgets/jimmy_notifications.dart)
@@ -416,6 +522,342 @@ class _JimmyTopBarState
           ),
         );
       },
+    );
+  }
+
+  // =========================================================
+  // NAVIGATION
+  // =========================================================
+  //
+  // The Dashboard is always the first page after login.
+  // Every other menu page opens ON TOP of the Dashboard
+  // (pages in between are closed), so Back always returns
+  // to the Dashboard and pages never pile up.
+  // =========================================================
+
+  void _goTo(
+    JimmyNavPage page,
+  ) {
+    // Already on this main page: nothing to do.
+    if (!widget.backEnabled ||
+        (page == widget.current &&
+            !widget.onSubPage)) {
+      return;
+    }
+
+    final NavigatorState navigator =
+        Navigator.of(
+      context,
+    );
+
+    if (page == JimmyNavPage.dashboard) {
+      navigator.popUntil(
+        (route) => route.isFirst,
+      );
+      return;
+    }
+
+    final Widget target;
+
+    switch (page) {
+      case JimmyNavPage.assignments:
+        target = const AssignmentManagementPage();
+      case JimmyNavPage.leaderboard:
+        target = const LeaderboardPage();
+      case JimmyNavPage.achievements:
+        target = const AchievementLibraryPage();
+      case JimmyNavPage.journal:
+        target = const JournalPage();
+      case JimmyNavPage.dashboard:
+      case JimmyNavPage.none:
+        return;
+    }
+
+    navigator.pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (context) => target,
+      ),
+      (route) => route.isFirst,
+    );
+  }
+
+  /// Menu in the bar: a soft pill holding all main pages.
+  Widget _buildNavLinks({
+    required bool showLabels,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(
+        4,
+      ),
+      decoration: BoxDecoration(
+        color: lightGrey,
+        borderRadius: BorderRadius.circular(
+          30,
+        ),
+        border: Border.all(
+          color: borderColor,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final _NavItem item in _navItems)
+            _navButton(
+              item,
+              showLabel: showLabels,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _navButton(
+    _NavItem item, {
+    required bool showLabel,
+  }) {
+    final bool active =
+        item.page == widget.current;
+
+    final Color foreground =
+        active
+            ? const Color.fromARGB(255, 255, 219, 56)
+            : greyText;
+
+    final Widget content = AnimatedContainer(
+      duration: const Duration(
+        milliseconds: 200,
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: showLabel ? 14 : 11,
+        vertical: 9,
+      ),
+      decoration: BoxDecoration(
+        color: active
+            ? darkColor
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(
+          24,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            item.icon,
+            size: 19,
+            color: foreground,
+          ),
+
+          if (showLabel) ...[
+            const SizedBox(
+              width: 7,
+            ),
+
+            Text(
+              item.label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: active
+                    ? FontWeight.w800
+                    : FontWeight.w600,
+                color: active
+                    ? Colors.white
+                    : darkColor,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+
+    return Tooltip(
+      message: showLabel
+          ? item.description
+          : item.label,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: widget.backEnabled
+              ? () => _goTo(
+                    item.page,
+                  )
+              : null,
+          borderRadius: BorderRadius.circular(
+            24,
+          ),
+          hoverColor: softYellow,
+          child: content,
+        ),
+      ),
+    );
+  }
+
+  /// Menu on small screens: a bottom sheet with big rows.
+  void _openNavSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      showDragHandle: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(
+            26,
+          ),
+        ),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              16,
+              0,
+              16,
+              16,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(
+                    left: 6,
+                    bottom: 10,
+                  ),
+                  child: Text(
+                    'Go to',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.6,
+                      color: greyText,
+                    ),
+                  ),
+                ),
+
+                for (final _NavItem item in _navItems)
+                  _sheetRow(
+                    item,
+                    onTap: () {
+                      Navigator.pop(
+                        sheetContext,
+                      );
+                      _goTo(
+                        item.page,
+                      );
+                    },
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _sheetRow(
+    _NavItem item, {
+    required VoidCallback onTap,
+  }) {
+    final bool active =
+        item.page == widget.current;
+
+    return Padding(
+      padding: const EdgeInsets.only(
+        bottom: 6,
+      ),
+      child: Material(
+        color: active
+            ? softYellow
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(
+          16,
+        ),
+        child: InkWell(
+          onTap: widget.backEnabled
+              ? onTap
+              : null,
+          borderRadius: BorderRadius.circular(
+            16,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 10,
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: active
+                        ? darkColor
+                        : lightGrey,
+                    borderRadius: BorderRadius.circular(
+                      12,
+                    ),
+                  ),
+                  child: Icon(
+                    item.icon,
+                    size: 21,
+                    color: active
+                        ? const Color.fromARGB(255, 255, 219, 56)
+                        : darkColor,
+                  ),
+                ),
+
+                const SizedBox(
+                  width: 14,
+                ),
+
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.label,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: darkColor,
+                        ),
+                      ),
+
+                      const SizedBox(
+                        height: 2,
+                      ),
+
+                      Text(
+                        item.description,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: greyText,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                if (active &&
+                    !widget.onSubPage)
+                  const Text(
+                    'You are here',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: greyText,
+                    ),
+                  )
+                else
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: greyText,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 

@@ -599,7 +599,9 @@ class _AssignmentManagementPageState
       body: Column(
         children: [
           // Shared top bar (lib/widgets/jimmy_top_bar.dart)
-          const JimmyTopBar(),
+          const JimmyTopBar(
+            current: JimmyNavPage.assignments,
+          ),
 
           Expanded(
             child: StreamBuilder<

@@ -88,7 +88,9 @@ class _LeaderboardPageState
 
       body: Column(
         children: [
-          const JimmyTopBar(),
+          const JimmyTopBar(
+            current: JimmyNavPage.leaderboard,
+          ),
 
           Expanded(
             child: StreamBuilder<

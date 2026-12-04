@@ -87,7 +87,9 @@ class _AchievementLibraryPageState
 
       body: Column(
         children: [
-          const JimmyTopBar(),
+          const JimmyTopBar(
+            current: JimmyNavPage.achievements,
+          ),
 
           Expanded(
             child: StreamBuilder<

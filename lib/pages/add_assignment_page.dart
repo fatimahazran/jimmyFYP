@@ -1061,6 +1061,8 @@ class _AddAssignmentPageState extends State<AddAssignmentPage> {
           // Shared top bar (lib/widgets/jimmy_top_bar.dart)
           // Back is blocked while saving.
           JimmyTopBar(
+            current: JimmyNavPage.assignments,
+            onSubPage: true,
             backEnabled: !_isSaving,
           ),
 

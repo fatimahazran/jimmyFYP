@@ -169,7 +169,10 @@ class AssignmentDetailPage extends StatelessWidget {
       body: Column(
         children: [
           // Shared top bar (lib/widgets/jimmy_top_bar.dart)
-          const JimmyTopBar(),
+          const JimmyTopBar(
+            current: JimmyNavPage.assignments,
+            onSubPage: true,
+          ),
 
           Expanded(
             child:

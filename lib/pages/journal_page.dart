@@ -126,7 +126,9 @@ class _JournalPageState
 
       body: Column(
         children: [
-          const JimmyTopBar(),
+          const JimmyTopBar(
+            current: JimmyNavPage.journal,
+          ),
 
           Expanded(
             child: StreamBuilder<
