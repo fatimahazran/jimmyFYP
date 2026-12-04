@@ -1,11 +1,11 @@
 {
-    "name": "jimmy",
-    "short_name": "jimmy",
+    "name": "Jimmy - Gamified Assignment Manager",
+    "short_name": "Jimmy",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FFF9EC",
+    "theme_color": "#161925",
+    "description": "Track assignments and deadlines, earn points and badges, and climb the leaderboard with Jimmy the bee.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

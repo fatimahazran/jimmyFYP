@@ -24,7 +24,7 @@ class JimmyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Jimmy',
+      title: 'Jimmy – Gamified Assignment Manager for Students',
       home: const AuthGate(),
     );
   }

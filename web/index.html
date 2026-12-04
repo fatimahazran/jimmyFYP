@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -18,21 +18,84 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Search engines -->
+  <title>Jimmy – Gamified Assignment Manager for Students</title>
+  <meta name="description" content="Jimmy is a free, bee-themed assignment manager for students. Track assignments and deadlines, update your progress, earn points and badges, and climb the leaderboard.">
+  <meta name="keywords" content="Jimmy, jimmybee, assignment manager, assignment tracker, student planner, deadline tracker, gamification, badges, leaderboard">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jimmybee.web.app/">
+  <meta name="theme-color" content="#161925">
+
+  <!-- Link previews (WhatsApp, Facebook, Instagram, X, Telegram) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Jimmy">
+  <meta property="og:title" content="Jimmy – Gamified Assignment Manager">
+  <meta property="og:description" content="Track deadlines, earn points and badges, and climb the leaderboard with Jimmy the bee.">
+  <meta property="og:url" content="https://jimmybee.web.app/">
+  <meta property="og:image" content="https://jimmybee.web.app/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Jimmy – Gamified Assignment Manager">
+  <meta name="twitter:description" content="Track deadlines, earn points and badges, and climb the leaderboard with Jimmy the bee.">
+  <meta name="twitter:image" content="https://jimmybee.web.app/og-image.png">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="jimmy">
+  <meta name="apple-mobile-web-app-title" content="Jimmy">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>jimmy</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- Structured data for Google -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Jimmy",
+    "alternateName": "Jimmy Bee",
+    "url": "https://jimmybee.web.app/",
+    "description": "A gamified assignment manager for students. Track deadlines, earn points and badges, and climb the leaderboard.",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Web",
+    "offers": { "@type": "Offer", "price": "0" }
+  }
+  </script>
+
+  <style>
+    body { margin: 0; background: #FFF9EC; }
+    #splash {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+      padding: 24px; font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+      color: #161925; background: #FFF9EC; transition: opacity .3s;
+    }
+    #splash img { width: 96px; height: 96px; }
+    #splash h1 { margin: 12px 0 6px; font-size: 32px; }
+    #splash p { margin: 0; max-width: 420px; color: #6B7280; font-size: 15px; line-height: 1.5; }
+  </style>
 </head>
 <body>
+  <!-- Shown while the app loads; also readable by search engines. -->
+  <main id="splash">
+    <img src="icons/Icon-192.png" alt="Jimmy the bee">
+    <h1>Jimmy</h1>
+    <p>A gamified assignment manager for students. Track your assignments and
+      deadlines, earn points and badges, and climb the leaderboard.</p>
+    <noscript><p>Please turn on JavaScript to use Jimmy.</p></noscript>
+  </main>
+
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var s = document.getElementById('splash');
+      if (s) { s.style.opacity = '0'; setTimeout(function () { s.remove(); }, 300); }
+    });
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
