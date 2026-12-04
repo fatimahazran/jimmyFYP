@@ -18,29 +18,7 @@ extension _AssignmentList on _AssignmentManagementPageState {
           double.infinity,
 
       decoration:
-          BoxDecoration(
-        color: _AssignmentManagementPageState.cardColor,
-
-        borderRadius:
-            BorderRadius.circular(
-          22,
-        ),
-
-        boxShadow: [
-          BoxShadow(
-            color:
-                Colors.black.withValues(
-              alpha: 0.04,
-            ),
-            blurRadius: 15,
-            offset:
-                const Offset(
-              0,
-              5,
-            ),
-          ),
-        ],
-      ),
+          jimmyCardDecoration(),
 
       child: Column(
         crossAxisAlignment:
@@ -60,34 +38,12 @@ extension _AssignmentList on _AssignmentManagementPageState {
                         CrossAxisAlignment
                             .start,
                     children: [
-                      const Text(
-                        'Your Assignments',
-                        style:
-                            TextStyle(
-                          fontSize: 22,
-                          fontWeight:
-                              FontWeight
-                                  .w700,
-                          color:
-                              _AssignmentManagementPageState.darkColor,
-                        ),
-                      ),
-
-                      const SizedBox(
-                        height: 4,
-                      ),
-
-                      Text(
-                        '${assignments.length} '
-                        'task${assignments.length == 1 ? '' : 's'} '
-                        '• sorted by deadline',
-                        style:
-                            const TextStyle(
-                          color:
-                              _AssignmentManagementPageState.greyText,
-                          fontSize: 13,
-                        ),
-                      ),
+                      jimmySectionTitle(
+                      emoji: '📋',
+                      title: 'Your Assignments',
+                      subtitle:
+                          '${assignments.length} task${assignments.length == 1 ? '' : 's'} • sorted by deadline',
+                    ),
                     ],
                   ),
                 ),
@@ -111,15 +67,19 @@ extension _AssignmentList on _AssignmentManagementPageState {
                     foregroundColor:
                         _AssignmentManagementPageState.darkColor,
                     elevation: 0,
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                        textStyle: const TextStyle(fontWeight: FontWeight.w800),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          side: const BorderSide(color: _AssignmentManagementPageState.darkColor, width: 1.5),
+                        ),
                   ),
                 ),
               ],
             ),
           ),
 
-          const Divider(
-            height: 1,
-          ),
+          const Divider(height: 1, color: jimmyCardBorder),
 
           if (assignments.isEmpty)
             _buildEmptyState()
@@ -146,9 +106,7 @@ extension _AssignmentList on _AssignmentManagementPageState {
                       context,
                       index,
                     ) =>
-                            const Divider(
-                      height: 1,
-                    ),
+                            const Divider(height: 1, color: jimmyCardBorder),
 
                     itemBuilder: (
                       context,
@@ -166,9 +124,7 @@ extension _AssignmentList on _AssignmentManagementPageState {
                   children: [
                     _buildAssignmentTableHeader(),
 
-                    const Divider(
-                      height: 1,
-                    ),
+                    const Divider(height: 1, color: jimmyCardBorder),
 
                     ListView.separated(
                       shrinkWrap:
@@ -185,9 +141,7 @@ extension _AssignmentList on _AssignmentManagementPageState {
                         context,
                         index,
                       ) =>
-                              const Divider(
-                        height: 1,
-                      ),
+                              const Divider(height: 1, color: jimmyCardBorder),
 
                       itemBuilder: (
                         context,
@@ -213,7 +167,9 @@ extension _AssignmentList on _AssignmentManagementPageState {
   // =========================================================
 
   Widget _buildAssignmentTableHeader() {
-    return const Padding(
+    return Container(
+      color: const Color(0xFFFFFBEC),
+      child: const Padding(
       padding:
           EdgeInsets.symmetric(
         horizontal: 25,
@@ -287,6 +243,7 @@ extension _AssignmentList on _AssignmentManagementPageState {
           ),
         ],
       ),
+    ),
     );
   }
 
@@ -1021,6 +978,12 @@ extension _AssignmentList on _AssignmentManagementPageState {
                 foregroundColor:
                     _AssignmentManagementPageState.darkColor,
                 elevation: 0,
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                        textStyle: const TextStyle(fontWeight: FontWeight.w800),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          side: const BorderSide(color: _AssignmentManagementPageState.darkColor, width: 1.5),
+                        ),
               ),
             ),
           ],

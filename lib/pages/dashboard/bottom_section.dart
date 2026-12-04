@@ -85,15 +85,7 @@ extension _DashboardBottom on _DashboardPageState {
           ),
 
           decoration:
-              BoxDecoration(
-            color:
-                _DashboardPageState.cardColor,
-
-            borderRadius:
-                BorderRadius.circular(
-              22,
-            ),
-          ),
+              jimmyCardDecoration(),
 
           child:
               Column(
@@ -103,16 +95,11 @@ extension _DashboardBottom on _DashboardPageState {
             children: [
               Row(
                 children: [
-                  const Text(
-                    'Notifications',
-
-                    style:
-                        TextStyle(
-                      fontSize:
-                          22,
-
-                      fontWeight:
-                          FontWeight.w700,
+                  Flexible(
+                    child: jimmySectionTitle(
+                      emoji: '🔔',
+                      title: 'Notifications',
+                      accent: const Color(0xFFF0997B),
                     ),
                   ),
 
@@ -326,15 +313,7 @@ extension _DashboardBottom on _DashboardPageState {
       ),
 
       decoration:
-          BoxDecoration(
-        color:
-            _DashboardPageState.cardColor,
-
-        borderRadius:
-            BorderRadius.circular(
-          22,
-        ),
-      ),
+          jimmyCardDecoration(),
 
       child:
           Column(
@@ -342,32 +321,11 @@ extension _DashboardBottom on _DashboardPageState {
             CrossAxisAlignment.start,
 
         children: [
-          const Text(
-            'Quick Actions',
-
-            style:
-                TextStyle(
-              fontSize:
-                  22,
-
-              fontWeight:
-                  FontWeight.w700,
-            ),
-          ),
-
-          const SizedBox(
-            height:
-                8,
-          ),
-
-          const Text(
-            'Jump to common tasks.',
-
-            style:
-                TextStyle(
-              color:
-                  _DashboardPageState.greyText,
-            ),
+          jimmySectionTitle(
+            emoji: '⚡',
+            title: 'Quick Actions',
+            subtitle: 'Jump to common tasks.',
+            accent: const Color(0xFF5BBF7A),
           ),
 
           const SizedBox(
@@ -512,11 +470,8 @@ extension _DashboardBottom on _DashboardPageState {
           foregroundColor:
               _DashboardPageState.darkColor,
 
-          side:
-              const BorderSide(
-            color:
-                _DashboardPageState.yellowColor,
-          ),
+          side: const BorderSide(color: jimmyCardBorder, width: 1.5),
+                textStyle: const TextStyle(fontWeight: FontWeight.w700),
 
           shape:
               RoundedRectangleBorder(

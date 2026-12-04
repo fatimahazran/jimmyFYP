@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../data/avatar_options.dart';
 import '../data/user_stats.dart';
+import '../widgets/auth_widgets.dart';
+import '../widgets/jimmy_card.dart';
 import '../widgets/jimmy_top_bar.dart';
 
 import 'login_page.dart';
@@ -21,9 +24,7 @@ class _SettingsPageState extends State<SettingsPage> {
   // =========================================================
 
   static const Color backgroundColor =
-      Color.fromARGB(255, 255, 237, 182);
-
-  static const Color cardColor = Colors.white;
+      Color(0xFFFFF9EC);
 
   static const Color darkColor = Color(0xFF161925);
 
@@ -38,7 +39,7 @@ class _SettingsPageState extends State<SettingsPage> {
   static const Color lightGrey = Color(0xFFF8F6EE);
 
   // =========================================================
-  // 18 PRESET ANIMAL AVATARS
+  // 12 PRESET ANIMAL AVATARS
   // =========================================================
   //
   // The avatar list now lives in ONE place:
@@ -68,7 +69,7 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _isLoading = true;
   bool _isSaving = false;
 
-  String _selectedAvatarId = 'avatar_01';
+  String _selectedAvatarId = defaultAvatarId;
 
   int _weeklyGoal = 4;
 
@@ -95,7 +96,7 @@ class _SettingsPageState extends State<SettingsPage> {
   // =========================================================
 
   AvatarOption _getAvatar(String avatarId) {
-    // Falls back to avatar_01 if not found.
+    // Falls back to defaultAvatarId if not found.
     return getAvatarById(avatarId);
   }
 
@@ -157,7 +158,7 @@ class _SettingsPageState extends State<SettingsPage> {
               .toString();
 
       String avatarId =
-          (data['avatarId'] ?? 'avatar_01').toString();
+          (data['avatarId'] ?? defaultAvatarId).toString();
 
       final bool avatarExists =
           avatarOptions.any(
@@ -165,7 +166,7 @@ class _SettingsPageState extends State<SettingsPage> {
       );
 
       if (!avatarExists) {
-        avatarId = 'avatar_01';
+        avatarId = defaultAvatarId;
       }
 
       final dynamic weeklyGoal =
@@ -488,7 +489,16 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: backgroundColor,
-      body: Column(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Positioned.fill(
+            child: CustomPaint(
+              painter: AuthDotsPainter(),
+            ),
+          ),
+
+          Column(
         children: [
           // Shared top bar (lib/widgets/jimmy_top_bar.dart)
           const JimmyTopBar(
@@ -581,6 +591,8 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
         ],
       ),
+        ],
+      ),
     );
   }
 
@@ -589,28 +601,182 @@ class _SettingsPageState extends State<SettingsPage> {
   // =========================================================
 
   Widget _buildHeader() {
-    return const Column(
-      crossAxisAlignment:
-          CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Settings',
-          style: TextStyle(
-            fontSize: 38,
-            fontWeight:
-                FontWeight.w800,
-            color: darkColor,
-          ),
+    final AvatarOption avatar =
+        _getAvatar(
+      _selectedAvatarId,
+    );
+
+    // Dark hive banner (same style as the Dashboard hero).
+    return Container(
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(
+          28,
         ),
-        SizedBox(height: 6),
-        Text(
-          'Manage your profile, assignment preferences and account.',
-          style: TextStyle(
-            fontSize: 15,
-            color: greyText,
-          ),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF232838),
+            Color(0xFF12141D),
+          ],
         ),
-      ],
+      ),
+      child: Stack(
+        children: [
+          const Positioned.fill(
+            child: CustomPaint(
+              painter: HoneycombPainter(),
+            ),
+          ),
+
+          LayoutBuilder(
+            builder: (
+              context,
+              constraints,
+            ) {
+              final bool small =
+                  constraints.maxWidth < 600;
+
+              final Widget text = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: yellowColor.withValues(
+                        alpha: 0.1,
+                      ),
+                      borderRadius: BorderRadius.circular(
+                        20,
+                      ),
+                      border: Border.all(
+                        color: yellowColor.withValues(
+                          alpha: 0.4,
+                        ),
+                      ),
+                    ),
+                    child: const Text(
+                      '⚙️ Your hive, your way',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 14,
+                  ),
+
+                  Text(
+                    'Settings',
+                    style: GoogleFonts.fredoka(
+                      fontSize: small ? 32 : 40,
+                      fontWeight: FontWeight.w700,
+                      height: 1.1,
+                      color: Colors.white,
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 8,
+                  ),
+
+                  const Text(
+                    'Manage your profile, assignment preferences and account.',
+                    style: TextStyle(
+                      fontSize: 15,
+                      height: 1.5,
+                      color: Color(0xFFD4D7E0),
+                    ),
+                  ),
+                ],
+              );
+
+              // Current avatar, floating like the Login bee.
+              final Widget badge = Column(
+                children: [
+                  FloatingBee(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(
+                        milliseconds: 250,
+                      ),
+                      transitionBuilder: (child, animation) {
+                        return ScaleTransition(
+                          scale: animation,
+                          child: child,
+                        );
+                      },
+                      child: Container(
+                        key: ValueKey(
+                          avatar.id,
+                        ),
+                        width: 96,
+                        height: 96,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: avatar.color,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: yellowColor,
+                            width: 4,
+                          ),
+                        ),
+                        child: Text(
+                          avatar.emoji,
+                          style: const TextStyle(
+                            fontSize: 46,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 8,
+                  ),
+
+                  Text(
+                    '${avatar.name} • ${avatar.species}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFFB8BCC8),
+                    ),
+                  ),
+                ],
+              );
+
+              return Padding(
+                padding: EdgeInsets.all(
+                  small ? 22 : 32,
+                ),
+                child: small
+                    ? text
+                    : Row(
+                        children: [
+                          Expanded(
+                            child: text,
+                          ),
+
+                          const SizedBox(
+                            width: 25,
+                          ),
+
+                          badge,
+                        ],
+                      ),
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 
@@ -747,7 +913,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
 
                 Text(
-                  _getAvatarName(_selectedAvatarId),
+                  '${_getAvatarName(_selectedAvatarId)} • ${_getAvatar(_selectedAvatarId).species}',
                   style:
                       const TextStyle(
                     fontSize: 14,
@@ -763,7 +929,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
 
                 const Text(
-                  'Choose one of Jimmy\'s animal avatars. '
+                  'Pick one of Jimmy\'s 12 animal friends. '
                   'No image upload is required.',
                   style:
                       TextStyle(
@@ -829,8 +995,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 650) {
               columns = 4;
             } else {
-              // 18 avatars =
-              // 3 rows x 6 columns
+              // 12 avatars = 2 rows x 6 columns
               columns = 6;
             }
 
@@ -847,9 +1012,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 crossAxisSpacing:
                     14,
                 mainAxisSpacing:
-                    14,
+                    16,
                 childAspectRatio:
-                    1,
+                    0.9,
               ),
               itemBuilder: (
                 context,
@@ -908,109 +1073,99 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget _buildAvatarOption(
     AvatarOption avatar,
   ) {
-    final String id =
-        avatar.id;
-
-    final String emoji =
-        avatar.emoji;
-
-    final String name =
-        avatar.name;
-
-    final Color color =
-        avatar.color;
-
     final bool selected =
-        id == _selectedAvatarId;
+        avatar.id == _selectedAvatarId;
 
     return Tooltip(
-      message:
-          name,
+      message: '${avatar.name} • ${avatar.species}',
       child: InkWell(
         onTap: () {
           setState(() {
             _selectedAvatarId =
-                id;
+                avatar.id;
           });
         },
-        borderRadius:
-            BorderRadius.circular(
+        borderRadius: BorderRadius.circular(
           22,
         ),
         child: AnimatedContainer(
-          duration:
-              const Duration(
+          duration: const Duration(
             milliseconds: 180,
           ),
-          padding:
-              const EdgeInsets.all(
-            7,
+          padding: const EdgeInsets.all(
+            8,
           ),
-          decoration:
-              BoxDecoration(
-            color:
-                selected
-                    ? softYellow
-                    : Colors.white,
-            borderRadius:
-                BorderRadius.circular(
+          decoration: BoxDecoration(
+            color: selected
+                ? softYellow
+                : Colors.white,
+            borderRadius: BorderRadius.circular(
               22,
             ),
-            border:
-                Border.all(
-              color:
-                  selected
-                      ? yellowColor
-                      : const Color(
-                          0xFFE7E3D9,
-                        ),
-              width:
-                  selected
-                      ? 3
-                      : 1,
+            border: Border.all(
+              color: selected
+                  ? darkColor
+                  : jimmyCardBorder,
+              width: 1.5,
             ),
-            boxShadow:
-                selected
-                    ? [
-                        BoxShadow(
-                          color:
-                              yellowColor
-                                  .withValues(
-                            alpha: 0.28,
-                          ),
-                          blurRadius:
-                              12,
-                          offset:
-                              const Offset(
-                            0,
-                            3,
-                          ),
-                        ),
-                      ]
-                    : [],
+            // Solid "sticker" shadow; dark when selected.
+            boxShadow: [
+              BoxShadow(
+                color: selected
+                    ? darkColor
+                    : jimmyCardBorder,
+                offset: const Offset(
+                  0,
+                  4,
+                ),
+              ),
+            ],
           ),
           child: Stack(
             children: [
               Center(
-                child: Container(
-                  width: 72,
-                  height: 72,
-                  alignment:
-                      Alignment.center,
-                  decoration:
-                      BoxDecoration(
-                    color:
-                        color,
-                    shape:
-                        BoxShape.circle,
-                  ),
-                  child: Text(
-                    emoji,
-                    style:
-                        const TextStyle(
-                      fontSize: 36,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AnimatedScale(
+                      scale: selected
+                          ? 1.08
+                          : 1,
+                      duration: const Duration(
+                        milliseconds: 180,
+                      ),
+                      child: Container(
+                        width: 62,
+                        height: 62,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: avatar.color,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text(
+                          avatar.emoji,
+                          style: const TextStyle(
+                            fontSize: 32,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+
+                    const SizedBox(
+                      height: 6,
+                    ),
+
+                    Text(
+                      avatar.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.fredoka(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: darkColor,
+                      ),
+                    ),
+                  ],
                 ),
               ),
 
@@ -1019,21 +1174,16 @@ class _SettingsPageState extends State<SettingsPage> {
                   right: 0,
                   top: 0,
                   child: Container(
-                    width: 25,
-                    height: 25,
-                    decoration:
-                        const BoxDecoration(
-                      color:
-                          darkColor,
-                      shape:
-                          BoxShape.circle,
+                    width: 24,
+                    height: 24,
+                    decoration: const BoxDecoration(
+                      color: darkColor,
+                      shape: BoxShape.circle,
                     ),
-                    child:
-                        const Icon(
+                    child: const Icon(
                       Icons.check,
                       size: 15,
-                      color:
-                          Colors.white,
+                      color: Colors.white,
                     ),
                   ),
                 ),
@@ -1418,6 +1568,11 @@ class _SettingsPageState extends State<SettingsPage> {
             horizontal: 22,
             vertical: 16,
           ),
+              textStyle: const TextStyle(fontWeight: FontWeight.w800),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: darkColor, width: 1.5),
+              ),
         ),
       ),
     );
@@ -1603,30 +1758,7 @@ class _SettingsPageState extends State<SettingsPage> {
         28,
       ),
       decoration:
-          BoxDecoration(
-        color:
-            cardColor,
-        borderRadius:
-            BorderRadius.circular(
-          22,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color:
-                Colors.black
-                    .withValues(
-              alpha: 0.04,
-            ),
-            blurRadius:
-                15,
-            offset:
-                const Offset(
-              0,
-              5,
-            ),
-          ),
-        ],
-      ),
+          jimmyCardDecoration(),
       child: Column(
         crossAxisAlignment:
             CrossAxisAlignment.start,
@@ -1665,13 +1797,10 @@ class _SettingsPageState extends State<SettingsPage> {
                   children: [
                     Text(
                       title,
-                      style:
-                          const TextStyle(
-                        fontSize: 20,
-                        fontWeight:
-                            FontWeight.w700,
-                        color:
-                            darkColor,
+                      style: GoogleFonts.fredoka(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: darkColor,
                       ),
                     ),
 

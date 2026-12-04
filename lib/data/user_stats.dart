@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'leaderboard_service.dart';
 import 'level_rules.dart';
 import 'achievements.dart';
+import 'avatar_options.dart';
 import 'points_rules.dart';
 import 'weekly_challenges.dart';
 
@@ -766,7 +767,7 @@ Future<UserStats?> refreshUserStats() async {
           ),
           'username': username,
           'avatarId':
-              (userData['avatarId'] ?? 'avatar_01')
+              (userData['avatarId'] ?? defaultAvatarId)
                   .toString(),
           'points': points,
           'level': levelInfo.current.level,

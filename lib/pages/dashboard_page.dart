@@ -15,6 +15,7 @@ import '../widgets/auth_widgets.dart';
 import '../widgets/daily_checkin_card.dart';
 import '../widgets/jimmy_notifications.dart';
 import '../widgets/level_widgets.dart';
+import '../widgets/jimmy_card.dart';
 import '../widgets/jimmy_top_bar.dart';
 
 import 'achievement_library_page.dart';

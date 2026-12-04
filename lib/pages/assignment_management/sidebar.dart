@@ -140,29 +140,7 @@ extension _AssignmentSidebar on _AssignmentManagementPageState {
       ),
 
       decoration:
-          BoxDecoration(
-        color: _AssignmentManagementPageState.cardColor,
-
-        borderRadius:
-            BorderRadius.circular(
-          22,
-        ),
-
-        boxShadow: [
-          BoxShadow(
-            color:
-                Colors.black.withValues(
-              alpha: 0.04,
-            ),
-            blurRadius: 15,
-            offset:
-                const Offset(
-              0,
-              5,
-            ),
-          ),
-        ],
-      ),
+          jimmyCardDecoration(),
 
       child: Column(
         crossAxisAlignment:
@@ -170,17 +148,14 @@ extension _AssignmentSidebar on _AssignmentManagementPageState {
         children: [
           Row(
             children: [
-              const Expanded(
-                child: Text(
-                  'Upcoming Deadlines',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight:
-                        FontWeight.w700,
-                    color: _AssignmentManagementPageState.darkColor,
+              Expanded(
+                    child: jimmySectionTitle(
+                      emoji: '⏰',
+                      title: 'Upcoming Deadlines',
+                      accent: const Color(0xFFF0997B),
+                      size: 20,
+                    ),
                   ),
-                ),
-              ),
 
               if (upcoming.length >
                   4)
@@ -474,56 +449,17 @@ extension _AssignmentSidebar on _AssignmentManagementPageState {
       ),
 
       decoration:
-          BoxDecoration(
-        color: _AssignmentManagementPageState.cardColor,
-
-        borderRadius:
-            BorderRadius.circular(
-          22,
-        ),
-
-        boxShadow: [
-          BoxShadow(
-            color:
-                Colors.black.withValues(
-              alpha: 0.04,
-            ),
-            blurRadius: 15,
-            offset:
-                const Offset(
-              0,
-              5,
-            ),
-          ),
-        ],
-      ),
+          jimmyCardDecoration(),
 
       child: Column(
         crossAxisAlignment:
             CrossAxisAlignment.start,
         children: [
-          const Row(
-            children: [
-              Icon(
-                Icons
-                    .emoji_events_outlined,
-                color: _AssignmentManagementPageState.darkColor,
-              ),
-
-              SizedBox(
-                width: 10,
-              ),
-
-              Text(
-                'Weekly Goal',
-                style: TextStyle(
-                  fontSize: 19,
-                  fontWeight:
-                      FontWeight.w700,
-                  color: _AssignmentManagementPageState.darkColor,
-                ),
-              ),
-            ],
+          jimmySectionTitle(
+            emoji: '🎯',
+            title: 'Weekly Goal',
+            accent: const Color(0xFF5BBF7A),
+            size: 20,
           ),
 
           const SizedBox(
@@ -706,6 +642,12 @@ extension _AssignmentSidebar on _AssignmentManagementPageState {
             BorderRadius.circular(
           22,
         ),
+        boxShadow: const [
+          BoxShadow(
+            color: _AssignmentManagementPageState.yellowColor,
+            offset: Offset(0, 6),
+          ),
+        ],
       ),
 
       child: Column(

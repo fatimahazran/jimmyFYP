@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -555,18 +556,14 @@ class _DailyCheckinCardState
                     BorderRadius.circular(
                   24,
                 ),
-                boxShadow: [
+                border: Border.all(
+                  color: const Color(0xFFEDE3C8),
+                  width: 1.5,
+                ),
+                boxShadow: const [
                   BoxShadow(
-                    color: Colors.black
-                        .withValues(
-                      alpha: 0.04,
-                    ),
-                    blurRadius: 18,
-                    offset:
-                        const Offset(
-                      0,
-                      6,
-                    ),
+                    color: Color(0xFFEDE3C8),
+                    offset: Offset(0, 6),
                   ),
                 ],
               ),
@@ -641,12 +638,11 @@ class _DailyCheckinCardState
             crossAxisAlignment:
                 CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Daily check-in',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight:
-                      FontWeight.w800,
+                style: GoogleFonts.fredoka(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
                   color: _darkColor,
                 ),
               ),

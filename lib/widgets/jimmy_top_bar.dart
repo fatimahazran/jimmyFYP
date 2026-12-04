@@ -963,7 +963,7 @@ class _JimmyTopBarState
     required String fullName,
     required String username,
   }) {
-    // Same default as Settings (avatar_01) if not chosen yet.
+    // Same default as Settings (defaultAvatarId) if not chosen yet.
     final AvatarOption avatar =
         getAvatarById(
       avatarId,

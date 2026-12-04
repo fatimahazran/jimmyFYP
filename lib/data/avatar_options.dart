@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 // =========================================================
-// 18 PRESET ANIMAL AVATARS (shared by all pages)
+// 12 PRESET ANIMAL AVATARS (shared by all pages)
 // =========================================================
 //
 // Firestore only stores:
@@ -11,8 +11,12 @@ import 'package:flutter/material.dart';
 // selection and tooltips. Always display the student's
 // real name / username on Dashboard and Leaderboard.
 //
-// This list is copied exactly from settings_page.dart.
+// Removed avatars (old ids such as avatar_01) fall back
+// to the default avatar below.
 // =========================================================
+
+/// Used when the student has not chosen an avatar yet.
+const String defaultAvatarId = 'avatar_02';
 
 class AvatarOption {
   final String id;
@@ -31,13 +35,6 @@ class AvatarOption {
 }
 
 const List<AvatarOption> avatarOptions = [
-  AvatarOption(
-    id: 'avatar_01',
-    emoji: '🐝',
-    name: 'Sunny',
-    species: 'Bee',
-    color: Color(0xFFFFD93D),
-  ),
   AvatarOption(
     id: 'avatar_02',
     emoji: '🐜',
@@ -67,32 +64,11 @@ const List<AvatarOption> avatarOptions = [
     color: Color(0xFFFFE7B3),
   ),
   AvatarOption(
-    id: 'avatar_06',
-    emoji: '🐀',
-    name: 'Ucop',
-    species: 'Rat',
-    color: Color(0xFFCDECCF),
-  ),
-  AvatarOption(
     id: 'avatar_07',
     emoji: '🐧',
     name: 'Pingu',
     species: 'Penguin',
     color: Color(0xFFD9E8F5),
-  ),
-  AvatarOption(
-    id: 'avatar_08',
-    emoji: '🦬',
-    name: 'Bulat',
-    species: 'Bison',
-    color: Color(0xFFE6C7A7),
-  ),
-  AvatarOption(
-    id: 'avatar_09',
-    emoji: '🦈',
-    name: 'Kathy',
-    species: 'Shark',
-    color: Color(0xFFE3E5EA),
   ),
   AvatarOption(
     id: 'avatar_10',
@@ -123,25 +99,11 @@ const List<AvatarOption> avatarOptions = [
     color: Color(0xFFE7C59F),
   ),
   AvatarOption(
-    id: 'avatar_14',
-    emoji: '🦥',
-    name: 'Choky',
-    species: 'Sloth',
-    color: Color.fromARGB(255, 166, 108, 85),
-  ),
-  AvatarOption(
     id: 'avatar_15',
     emoji: '🐘',
     name: 'Ella',
     species: 'Elephant',
     color: Color(0xFFDDE3EA),
-  ),
-  AvatarOption(
-    id: 'avatar_16',
-    emoji: '🐓',
-    name: 'Rico',
-    species: 'Chicken',
-    color: Color(0xFFFFE3A6),
   ),
   AvatarOption(
     id: 'avatar_17',
@@ -161,7 +123,7 @@ const List<AvatarOption> avatarOptions = [
 
 /// Returns the avatar for [id].
 /// If the user has not chosen one yet (or the id is unknown),
-/// returns the first avatar (avatar_01), same as Settings.
+/// returns the default avatar ([defaultAvatarId]).
 AvatarOption getAvatarById(
   String? id,
 ) {
@@ -171,5 +133,7 @@ AvatarOption getAvatarById(
     }
   }
 
-  return avatarOptions.first;
+  return avatarOptions.firstWhere(
+    (avatar) => avatar.id == defaultAvatarId,
+  );
 }

@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../data/user_stats.dart';
+import '../widgets/auth_widgets.dart';
+import '../widgets/jimmy_card.dart';
 import '../widgets/jimmy_top_bar.dart';
 
 import 'add_assignment_page.dart';
@@ -32,9 +35,7 @@ class _AssignmentManagementPageState
   // =========================================================
 
   static const Color backgroundColor =
-      Color.fromARGB(255, 255, 237, 182);
-
-  static const Color cardColor = Colors.white;
+      Color(0xFFFFF9EC);
 
   static const Color darkColor =
       Color(0xFF161925);
@@ -596,7 +597,16 @@ class _AssignmentManagementPageState
       backgroundColor:
           backgroundColor,
 
-      body: Column(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Positioned.fill(
+            child: CustomPaint(
+              painter: AuthDotsPainter(),
+            ),
+          ),
+
+          Column(
         children: [
           // Shared top bar (lib/widgets/jimmy_top_bar.dart)
           const JimmyTopBar(
@@ -873,6 +883,8 @@ class _AssignmentManagementPageState
           ),
         ],
       ),
+        ],
+      ),
     );
   }
 
@@ -886,133 +898,195 @@ class _AssignmentManagementPageState
     final bool small =
         width < 750;
 
-    if (small) {
-      return Column(
-        crossAxisAlignment:
-            CrossAxisAlignment.start,
+    // Dark hive banner (same style as the Dashboard hero).
+    return Container(
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(
+          28,
+        ),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF232838),
+            Color(0xFF12141D),
+          ],
+        ),
+      ),
+      child: Stack(
         children: [
-          const Text(
-            'Assignment Management',
-            style: TextStyle(
-              fontSize: 32,
-              fontWeight:
-                  FontWeight.w800,
-              color: darkColor,
+          const Positioned.fill(
+            child: CustomPaint(
+              painter: HoneycombPainter(),
             ),
           ),
 
-          const SizedBox(
-            height: 6,
-          ),
-
-          const Text(
-            'Manage and track your assignments, progress and deadlines.',
-            style: TextStyle(
-              fontSize: 15,
-              color: greyText,
-              height: 1.5,
+          Padding(
+            padding: EdgeInsets.all(
+              small ? 22 : 32,
             ),
-          ),
+            child: small
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _headerText(
+                        small,
+                      ),
 
-          const SizedBox(
-            height: 20,
-          ),
+                      const SizedBox(
+                        height: 20,
+                      ),
 
-          SizedBox(
-            width:
-                double.infinity,
-            child:
-                ElevatedButton.icon(
-              onPressed:
-                  _openAddAssignmentPage,
-              icon:
-                  const Icon(
-                Icons.add,
-              ),
-              label:
-                  const Text(
-                'Add New Assignment',
-              ),
-              style:
-                  ElevatedButton.styleFrom(
-                backgroundColor:
-                    yellowColor,
-                foregroundColor:
-                    darkColor,
-                padding:
-                    const EdgeInsets.symmetric(
-                  vertical: 17,
-                ),
-                elevation: 0,
-              ),
-            ),
+                      SizedBox(
+                        width: double.infinity,
+                        child: _headerButton(),
+                      ),
+                    ],
+                  )
+                : Row(
+                    children: [
+                      Expanded(
+                        child: _headerText(
+                          small,
+                        ),
+                      ),
+
+                      const SizedBox(
+                        width: 25,
+                      ),
+
+                      _headerButton(),
+                    ],
+                  ),
           ),
         ],
-      );
-    }
+      ),
+    );
+  }
 
-    return Row(
+  Widget _headerText(
+    bool small,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Expanded(
-          child: Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Assignment Management',
-                style: TextStyle(
-                  fontSize: 40,
-                  fontWeight:
-                      FontWeight.w800,
-                  color: darkColor,
-                ),
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 6,
+          ),
+          decoration: BoxDecoration(
+            color: yellowColor.withValues(
+              alpha: 0.1,
+            ),
+            borderRadius: BorderRadius.circular(
+              20,
+            ),
+            border: Border.all(
+              color: yellowColor.withValues(
+                alpha: 0.4,
               ),
-
-              SizedBox(
-                height: 5,
-              ),
-
-              Text(
-                'Manage and track your assignments, progress and deadlines.',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: greyText,
-                ),
-              ),
-            ],
+            ),
+          ),
+          child: const Text(
+            '📋 Your hive of tasks',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+            ),
           ),
         ),
 
         const SizedBox(
-          width: 25,
+          height: 14,
         ),
 
-        ElevatedButton.icon(
-          onPressed:
-              _openAddAssignmentPage,
-          icon:
-              const Icon(
-            Icons.add,
+        Text(
+          'Assignment Management',
+          style: GoogleFonts.fredoka(
+            fontSize: small ? 30 : 38,
+            fontWeight: FontWeight.w700,
+            height: 1.1,
+            color: Colors.white,
           ),
-          label:
-              const Text(
-            'Add New Assignment',
-          ),
-          style:
-              ElevatedButton.styleFrom(
-            backgroundColor:
-                yellowColor,
-            foregroundColor:
-                darkColor,
-            padding:
-                const EdgeInsets.symmetric(
-              horizontal: 25,
-              vertical: 18,
-            ),
-            elevation: 0,
+        ),
+
+        const SizedBox(
+          height: 8,
+        ),
+
+        const Text(
+          'Manage and track your assignments, progress and deadlines.',
+          style: TextStyle(
+            fontSize: 15,
+            height: 1.5,
+            color: Color(0xFFD4D7E0),
           ),
         ),
       ],
+    );
+  }
+
+  /// Yellow button with a solid shadow, like the Login button.
+  Widget _headerButton() {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(
+          14,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black,
+            offset: Offset(
+              0,
+              4,
+            ),
+          ),
+        ],
+      ),
+      child: Material(
+        color: yellowColor,
+        borderRadius: BorderRadius.circular(
+          14,
+        ),
+        child: InkWell(
+          onTap: _openAddAssignmentPage,
+          borderRadius: BorderRadius.circular(
+            14,
+          ),
+          child: const Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: 22,
+              vertical: 16,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.add_rounded,
+                  size: 20,
+                  color: darkColor,
+                ),
+                SizedBox(
+                  width: 8,
+                ),
+                Text(
+                  'Add New Assignment',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    color: darkColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -1038,6 +1112,7 @@ class _AssignmentManagementPageState
                 : '$total task${total == 1 ? '' : 's'}',
         icon:
             Icons.menu_book_outlined,
+        accent: const Color(0xFF7BA7F0),
       ),
       _summaryCard(
         title: 'In Progress',
@@ -1049,6 +1124,7 @@ class _AssignmentManagementPageState
                 : '$inProgress active',
         icon:
             Icons.access_time,
+        accent: const Color(0xFFF0997B),
       ),
       _summaryCard(
         title: 'Completed',
@@ -1059,6 +1135,7 @@ class _AssignmentManagementPageState
                 : 'Great work!',
         icon:
             Icons.check_circle_outline,
+        accent: const Color(0xFF5BBF7A),
       ),
       _summaryCard(
         title:
@@ -1168,107 +1245,119 @@ class _AssignmentManagementPageState
     required String subtitle,
     required IconData icon,
     bool highlighted = false,
+    Color accent = yellowColor,
   }) {
+    // "45%" -> 45 and "%", so the number can count up.
+    final RegExpMatch? match =
+        RegExp(r'^(\d+)(.*)$').firstMatch(
+      value,
+    );
+
+    final TextStyle valueStyle =
+        GoogleFonts.fredoka(
+      fontSize: 34,
+      fontWeight: FontWeight.w700,
+      color: darkColor,
+      height: 1.1,
+    );
+
     return Container(
-      width:
-          double.infinity,
-
-      constraints:
-          const BoxConstraints(
-        minHeight: 165,
+      width: double.infinity,
+      constraints: const BoxConstraints(
+        minHeight: 150,
       ),
-
-      padding:
-          const EdgeInsets.all(
-        24,
+      padding: const EdgeInsets.all(
+        22,
       ),
-
-      decoration:
-          BoxDecoration(
-        color:
-            highlighted
-                ? yellowColor
-                : cardColor,
-
-        borderRadius:
-            BorderRadius.circular(
-          22,
-        ),
-
-        boxShadow: [
-          BoxShadow(
-            color:
-                Colors.black
-                    .withValues(
-              alpha: 0.05,
-            ),
-            blurRadius: 15,
-            offset:
-                const Offset(
-              0,
-              5,
-            ),
-          ),
-        ],
-      ),
-
-      child: Column(
-        crossAxisAlignment:
-            CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style:
-                      const TextStyle(
-                    fontSize: 15,
-                    fontWeight:
-                        FontWeight.w600,
-                    color: darkColor,
+      decoration: highlighted
+          ? BoxDecoration(
+              color: yellowColor,
+              borderRadius: BorderRadius.circular(
+                24,
+              ),
+              border: Border.all(
+                color: darkColor,
+                width: 1.5,
+              ),
+              boxShadow: const [
+                BoxShadow(
+                  color: darkColor,
+                  offset: Offset(
+                    0,
+                    6,
                   ),
                 ),
+              ],
+            )
+          : jimmyCardDecoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: highlighted
+                  ? Colors.white.withValues(
+                      alpha: 0.45,
+                    )
+                  : accent.withValues(
+                      alpha: 0.22,
+                    ),
+              borderRadius: BorderRadius.circular(
+                15,
               ),
-
-              Container(
-                width: 44,
-                height: 44,
-                decoration:
-                    BoxDecoration(
-                  color:
-                      highlighted
-                          ? Colors.white
-                              .withValues(
-                              alpha:
-                                  0.35,
-                            )
-                          : softYellow,
-                  shape:
-                      BoxShape.circle,
-                ),
-                child: Icon(
-                  icon,
-                  color: darkColor,
-                ),
-              ),
-            ],
+            ),
+            child: Icon(
+              icon,
+              color: darkColor,
+              size: 24,
+            ),
           ),
 
           const SizedBox(
-            height: 20,
+            height: 16,
           ),
 
           Text(
-            value,
-            style:
-                const TextStyle(
-              fontSize: 36,
-              fontWeight:
-                  FontWeight.w800,
-              color: darkColor,
+            title,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: highlighted
+                  ? darkColor
+                  : greyText,
             ),
           ),
+
+          const SizedBox(
+            height: 2,
+          ),
+
+          // Counts up when the page opens.
+          match == null
+              ? Text(
+                  value,
+                  style: valueStyle,
+                )
+              : TweenAnimationBuilder<int>(
+                  tween: IntTween(
+                    begin: 0,
+                    end: int.parse(
+                      match.group(1)!,
+                    ),
+                  ),
+                  duration: const Duration(
+                    milliseconds: 900,
+                  ),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, shown, _) {
+                    return Text(
+                      '$shown${match.group(2)}',
+                      style: valueStyle,
+                    );
+                  },
+                ),
 
           const SizedBox(
             height: 4,
@@ -1276,10 +1365,11 @@ class _AssignmentManagementPageState
 
           Text(
             subtitle,
-            style:
-                const TextStyle(
+            style: TextStyle(
               fontSize: 13,
-              color: greyText,
+              color: highlighted
+                  ? darkColor
+                  : greyText,
             ),
           ),
         ],
@@ -1302,13 +1392,7 @@ class _AssignmentManagementPageState
       ),
 
       decoration:
-          BoxDecoration(
-        color: cardColor,
-        borderRadius:
-            BorderRadius.circular(
-          22,
-        ),
-      ),
+          jimmyCardDecoration(),
 
       child: LayoutBuilder(
         builder: (
@@ -1438,7 +1522,7 @@ class _AssignmentManagementPageState
             14,
           ),
           borderSide:
-              BorderSide.none,
+              const BorderSide(color: jimmyCardBorder, width: 1.5),
         ),
 
         focusedBorder:

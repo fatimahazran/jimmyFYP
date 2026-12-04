@@ -74,13 +74,7 @@ extension _AssignmentCalendar on _AssignmentManagementPageState {
       ),
 
       decoration:
-          BoxDecoration(
-        color: _AssignmentManagementPageState.cardColor,
-        borderRadius:
-            BorderRadius.circular(
-          22,
-        ),
-      ),
+          jimmyCardDecoration(),
 
       child: Column(
         crossAxisAlignment:

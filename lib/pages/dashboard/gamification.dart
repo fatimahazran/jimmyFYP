@@ -18,15 +18,7 @@ extension _DashboardGamification on _DashboardPageState {
       ),
 
       decoration:
-          BoxDecoration(
-        color:
-            _DashboardPageState.cardColor,
-
-        borderRadius:
-            BorderRadius.circular(
-          22,
-        ),
-      ),
+          jimmyCardDecoration(),
 
       child:
           Column(
@@ -34,32 +26,10 @@ extension _DashboardGamification on _DashboardPageState {
             CrossAxisAlignment.start,
 
         children: [
-          const Text(
-            'Gamification',
-
-            style:
-                TextStyle(
-              fontSize:
-                  22,
-
-              fontWeight:
-                  FontWeight.w700,
-            ),
-          ),
-
-          const SizedBox(
-            height:
-                5,
-          ),
-
-          const Text(
-            'Your points, rank, and achievements.',
-
-            style:
-                TextStyle(
-              color:
-                  _DashboardPageState.greyText,
-            ),
+          jimmySectionTitle(
+            emoji: '🏆',
+            title: 'Gamification',
+            subtitle: 'Your points, rank, and achievements.',
           ),
 
           const SizedBox(
@@ -343,6 +313,7 @@ extension _DashboardGamification on _DashboardPageState {
             BorderRadius.circular(
           14,
         ),
+          border: Border.all(color: jimmyCardBorder, width: 1.5),
       ),
 
       child:
@@ -742,6 +713,7 @@ extension _DashboardGamification on _DashboardPageState {
                       BorderRadius.circular(
                     14,
                   ),
+          border: Border.all(color: jimmyCardBorder, width: 1.5),
                 ),
 
                 child:
@@ -954,6 +926,7 @@ extension _DashboardGamification on _DashboardPageState {
             BorderRadius.circular(
           20,
         ),
+          border: Border.all(color: jimmyCardBorder, width: 1.5),
       ),
 
       child:

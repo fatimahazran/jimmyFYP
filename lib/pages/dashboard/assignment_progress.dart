@@ -28,15 +28,7 @@ extension _DashboardAssignments on _DashboardPageState {
       ),
 
       decoration:
-          BoxDecoration(
-        color:
-            _DashboardPageState.cardColor,
-
-        borderRadius:
-            BorderRadius.circular(
-          22,
-        ),
-      ),
+          jimmyCardDecoration(),
 
       child:
           Column(
@@ -49,44 +41,12 @@ extension _DashboardAssignments on _DashboardPageState {
                 CrossAxisAlignment.start,
 
             children: [
-              const Expanded(
-                child:
-                    Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
-
-                  children: [
-                    Text(
-                      'Assignment Progress',
-
-                      style:
-                          TextStyle(
-                        fontSize:
-                            22,
-
-                        fontWeight:
-                            FontWeight.w700,
-                      ),
-                    ),
-
-                    SizedBox(
-                      height:
-                          5,
-                    ),
-
-                    Text(
-                      'Track how close you are to finishing your active tasks.',
-
-                      style:
-                          TextStyle(
-                        color:
-                            _DashboardPageState.greyText,
-
-                        fontSize:
-                            15,
-                      ),
-                    ),
-                  ],
+              Expanded(
+                child: jimmySectionTitle(
+                  emoji: '📚',
+                  title: 'Assignment Progress',
+                  subtitle: 'Track how close you are to finishing your active tasks.',
+                  accent: const Color(0xFF7BA7F0),
                 ),
               ),
 
@@ -122,6 +82,12 @@ extension _DashboardAssignments on _DashboardPageState {
 
                   elevation:
                       0,
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                  textStyle: const TextStyle(fontWeight: FontWeight.w800),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: const BorderSide(color: _DashboardPageState.darkColor, width: 1.5),
+                  ),
                 ),
               ),
             ],
@@ -450,13 +416,8 @@ extension _DashboardAssignments on _DashboardPageState {
             16,
           ),
 
-          border:
-              Border.all(
-            color:
-                const Color(
-              0xFFE9E5DB,
-            ),
-          ),
+          border: Border.all(color: jimmyCardBorder, width: 1.5),
+              boxShadow: const [BoxShadow(color: jimmyCardBorder, offset: Offset(0, 4))],
         ),
 
         child:

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'avatar_options.dart';
+
 // =========================================================
 // JIMMY ACHIEVEMENT LIBRARY
 // =========================================================
@@ -809,7 +811,10 @@ Map<AchievementMetric, int> achievementValuesFromUser(
         _listLength(userData['diaryDays']),
     AchievementMetric.avatarChanged:
         avatarId.isNotEmpty &&
-                avatarId != 'avatar_01'
+                avatarId != defaultAvatarId &&
+                avatarOptions.any(
+                  (avatar) => avatar.id == avatarId,
+                )
             ? 1
             : 0,
     AchievementMetric.shares:
