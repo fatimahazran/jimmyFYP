@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../widgets/auth_widgets.dart';
+
 class SignupPage extends StatefulWidget {
   const SignupPage({
     super.key,
@@ -40,29 +42,7 @@ class _SignupPageState extends State<SignupPage> {
   bool _isConfirmPasswordVisible = false;
   bool _isSigningUp = false;
 
-  // =========================================================
-  // COLORS
-  // =========================================================
-
-  static const Color backgroundColor =
-      Color(
-    0xFFFCFAF4,
-  );
-
-  static const Color yellowColor =
-      Color(
-    0xFFF1DC53,
-  );
-
-  static const Color darkColor =
-      Color(
-    0xFF161925,
-  );
-
-  static const Color greyText =
-      Color(
-    0xFF667085,
-  );
+  // Colors and form styles: lib/widgets/auth_widgets.dart
 
   // =========================================================
   // SIGN UP
@@ -351,480 +331,200 @@ class _SignupPageState extends State<SignupPage> {
   // =========================================================
   // BUILD
   // =========================================================
+  //
+  // Layout and form parts come from
+  // lib/widgets/auth_widgets.dart (shared with Login).
+  // =========================================================
+
+  /// Sign up is opened from Login, so going back = Login.
+  void _backToLogin() {
+    Navigator.pop(
+      context,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor:
-          backgroundColor,
-
-      body: Center(
-        child:
-            SingleChildScrollView(
-          padding:
-              const EdgeInsets.all(
-            20,
-          ),
-
-          child: Container(
-            width:
-                440,
-
-            padding:
-                const EdgeInsets.all(
-              45,
-            ),
-
-            decoration:
-                BoxDecoration(
-              color:
-                  Colors.white,
-
-              borderRadius:
-                  BorderRadius.circular(
-                24,
-              ),
-
-              boxShadow: [
-                BoxShadow(
-                  color:
-                      Colors.black
-                          .withValues(
-                    alpha:
-                        0.05,
-                  ),
-
-                  blurRadius:
-                      20,
-
-                  offset:
-                      const Offset(
-                    0,
-                    8,
-                  ),
-                ),
-              ],
-            ),
-
-            child: Column(
-              mainAxisSize:
-                  MainAxisSize.min,
-
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
-
-              children: [
-                // =============================================
-                // TITLE
-                // =============================================
-
-                const Text(
-                  'Create Account',
-
-                  style:
-                      TextStyle(
-                    fontSize:
-                        28,
-
-                    fontWeight:
-                        FontWeight.w700,
-
-                    color:
-                        darkColor,
-                  ),
-                ),
-
-                const SizedBox(
-                  height:
-                      8,
-                ),
-
-                const Text(
-                  'Create your Jimmy account to start managing your assignments.',
-
-                  style:
-                      TextStyle(
-                    fontSize:
-                        15,
-
-                    color:
-                        greyText,
-                  ),
-                ),
-
-                const SizedBox(
-                  height:
-                      30,
-                ),
-
-                // =============================================
-                // FULL NAME
-                // =============================================
-
-                TextField(
-                  controller:
-                      _fullNameController,
-
-                  enabled:
-                      !_isSigningUp,
-
-                  textInputAction:
-                      TextInputAction.next,
-
-                  decoration:
-                      InputDecoration(
-                    labelText:
-                        'Full Name',
-
-                    prefixIcon:
-                        const Icon(
-                      Icons.person_outline,
-                    ),
-
-                    border:
-                        OutlineInputBorder(
-                      borderRadius:
-                          BorderRadius.circular(
-                        14,
-                      ),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(
-                  height:
-                      18,
-                ),
-
-                // =============================================
-                // USERNAME
-                // =============================================
-
-                TextField(
-                  controller:
-                      _usernameController,
-
-                  enabled:
-                      !_isSigningUp,
-
-                  textInputAction:
-                      TextInputAction.next,
-
-                  decoration:
-                      InputDecoration(
-                    labelText:
-                        'Username',
-
-                    prefixIcon:
-                        const Icon(
-                      Icons.alternate_email,
-                    ),
-
-                    border:
-                        OutlineInputBorder(
-                      borderRadius:
-                          BorderRadius.circular(
-                        14,
-                      ),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(
-                  height:
-                      18,
-                ),
-
-                // =============================================
-                // EMAIL
-                // =============================================
-
-                TextField(
-                  controller:
-                      _emailController,
-
-                  enabled:
-                      !_isSigningUp,
-
-                  keyboardType:
-                      TextInputType.emailAddress,
-
-                  textInputAction:
-                      TextInputAction.next,
-
-                  decoration:
-                      InputDecoration(
-                    labelText:
-                        'Email',
-
-                    prefixIcon:
-                        const Icon(
-                      Icons.email_outlined,
-                    ),
-
-                    border:
-                        OutlineInputBorder(
-                      borderRadius:
-                          BorderRadius.circular(
-                        14,
-                      ),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(
-                  height:
-                      18,
-                ),
-
-                // =============================================
-                // PASSWORD
-                // =============================================
-
-                TextField(
-                  controller:
-                      _passwordController,
-
-                  enabled:
-                      !_isSigningUp,
-
-                  obscureText:
-                      !_isPasswordVisible,
-
-                  textInputAction:
-                      TextInputAction.next,
-
-                  decoration:
-                      InputDecoration(
-                    labelText:
-                        'Password',
-
-                    prefixIcon:
-                        const Icon(
-                      Icons.lock_outline,
-                    ),
-
-                    suffixIcon:
-                        IconButton(
-                      icon:
-                          Icon(
-                        _isPasswordVisible
-                            ? Icons.visibility
-                            : Icons.visibility_off,
-                      ),
-
-                      onPressed:
-                          () {
-                        setState(() {
-                          _isPasswordVisible =
-                              !_isPasswordVisible;
-                        });
-                      },
-                    ),
-
-                    border:
-                        OutlineInputBorder(
-                      borderRadius:
-                          BorderRadius.circular(
-                        14,
-                      ),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(
-                  height:
-                      18,
-                ),
-
-                // =============================================
-                // CONFIRM PASSWORD
-                // =============================================
-
-                TextField(
-                  controller:
-                      _confirmPasswordController,
-
-                  enabled:
-                      !_isSigningUp,
-
-                  obscureText:
-                      !_isConfirmPasswordVisible,
-
-                  textInputAction:
-                      TextInputAction.done,
-
-                  onSubmitted:
-                      (_) {
-                    _signUp();
-                  },
-
-                  decoration:
-                      InputDecoration(
-                    labelText:
-                        'Confirm Password',
-
-                    prefixIcon:
-                        const Icon(
-                      Icons.lock_reset_outlined,
-                    ),
-
-                    suffixIcon:
-                        IconButton(
-                      icon:
-                          Icon(
-                        _isConfirmPasswordVisible
-                            ? Icons.visibility
-                            : Icons.visibility_off,
-                      ),
-
-                      onPressed:
-                          () {
-                        setState(() {
-                          _isConfirmPasswordVisible =
-                              !_isConfirmPasswordVisible;
-                        });
-                      },
-                    ),
-
-                    border:
-                        OutlineInputBorder(
-                      borderRadius:
-                          BorderRadius.circular(
-                        14,
-                      ),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(
-                  height:
-                      28,
-                ),
-
-                // =============================================
-                // CREATE ACCOUNT
-                // =============================================
-
-                SizedBox(
-                  width:
-                      double.infinity,
-
-                  height:
-                      52,
-
-                  child:
-                      ElevatedButton(
-                    onPressed:
-                        _isSigningUp
-                            ? null
-                            : _signUp,
-
-                    style:
-                        ElevatedButton.styleFrom(
-                      backgroundColor:
-                          yellowColor,
-
-                      foregroundColor:
-                          darkColor,
-
-                      shape:
-                          RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(
-                          14,
-                        ),
-                      ),
-                    ),
-
-                    child:
-                        _isSigningUp
-                            ? const SizedBox(
-                                width:
-                                    22,
-
-                                height:
-                                    22,
-
-                                child:
-                                    CircularProgressIndicator(
-                                  strokeWidth:
-                                      2.5,
-
-                                  color:
-                                      darkColor,
-                                ),
-                              )
-                            : const Text(
-                                'Create Account',
-
-                                style:
-                                    TextStyle(
-                                  fontSize:
-                                      16,
-
-                                  fontWeight:
-                                      FontWeight.w700,
-                                ),
-                              ),
-                  ),
-                ),
-
-                const SizedBox(
-                  height:
-                      20,
-                ),
-
-                // =============================================
-                // BACK TO LOGIN
-                // =============================================
-
-                Row(
-                  mainAxisAlignment:
-                      MainAxisAlignment.center,
-
-                  children: [
-                    const Text(
-                      'Already have an account?',
-
-                      style:
-                          TextStyle(
-                        color:
-                            greyText,
-                      ),
-                    ),
-
-                    TextButton(
-                      onPressed:
-                          _isSigningUp
-                              ? null
-                              : () {
-                                  Navigator.pop(
-                                    context,
-                                  );
-                                },
-
-                      child:
-                          const Text(
-                        'Login',
-
-                        style:
-                            TextStyle(
-                          color:
-                              darkColor,
-
-                          fontWeight:
-                              FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+    return AuthLayout(
+      panel: const HivePanel(
+        headline: 'Every hive\nstarts small.',
+        description:
+            'Create your account and start as a tiny Bee Egg.\n'
+            'Every assignment you finish brings you closer to Queen Bee.',
+        pills: [
+          '🥚 Start as a Bee Egg',
+          '📝 Add your first assignment',
+          '🔥 Build a daily streak',
+        ],
+      ),
+      formBuilder: _buildForm,
+    );
+  }
+
+  Widget _field({
+    required String label,
+    required TextEditingController controller,
+    required String hint,
+    TextInputType? keyboardType,
+    bool obscure = false,
+    Widget? suffix,
+    bool last = false,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AuthFieldLabel(
+          label,
+        ),
+
+        const SizedBox(
+          height: 8,
+        ),
+
+        TextField(
+          controller: controller,
+          enabled: !_isSigningUp,
+          keyboardType: keyboardType,
+          obscureText: obscure,
+          textInputAction: last
+              ? TextInputAction.done
+              : TextInputAction.next,
+          onSubmitted: (_) {
+            if (last) {
+              _signUp();
+            } else {
+              FocusScope.of(context).nextFocus();
+            }
+          },
+          decoration: authInputDecoration(
+            hint: hint,
+            suffix: suffix,
           ),
         ),
-      ),
+
+        const SizedBox(
+          height: 18,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildForm(
+    bool showLogo,
+  ) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // ---------- Logo (phone only) ----------
+        if (showLogo) ...[
+          const Center(
+            child: JimmyLogo(
+              textColor: Color.fromARGB(255, 6, 37, 81),
+            ),
+          ),
+
+          const SizedBox(
+            height: 28,
+          ),
+        ],
+
+        // ---------- Login / Register toggle ----------
+        AuthTabs(
+          loginSelected: false,
+          onLogin: _isSigningUp
+              ? null
+              : _backToLogin,
+        ),
+
+        const SizedBox(
+          height: 30,
+        ),
+
+        const AuthFormTitle(
+          title: 'Join the hive',
+          subtitle: 'Create your Jimmy account to start managing your assignments.',
+        ),
+
+        const SizedBox(
+          height: 26,
+        ),
+
+        _field(
+          label: 'Full name',
+          controller: _fullNameController,
+          hint: 'Your full name',
+          keyboardType: TextInputType.name,
+        ),
+
+        _field(
+          label: 'Username',
+          controller: _usernameController,
+          hint: 'No spaces, e.g. busybee01',
+        ),
+
+        _field(
+          label: 'Email',
+          controller: _emailController,
+          hint: 'student@example.com',
+          keyboardType: TextInputType.emailAddress,
+        ),
+
+        _field(
+          label: 'Password',
+          controller: _passwordController,
+          hint: 'At least 6 characters',
+          obscure: !_isPasswordVisible,
+          suffix: authShowHideButton(
+            visible: _isPasswordVisible,
+            onTap: () {
+              setState(() {
+                _isPasswordVisible =
+                    !_isPasswordVisible;
+              });
+            },
+          ),
+        ),
+
+        _field(
+          label: 'Confirm password',
+          controller: _confirmPasswordController,
+          hint: 'Type your password again',
+          obscure: !_isConfirmPasswordVisible,
+          last: true,
+          suffix: authShowHideButton(
+            visible: _isConfirmPasswordVisible,
+            onTap: () {
+              setState(() {
+                _isConfirmPasswordVisible =
+                    !_isConfirmPasswordVisible;
+              });
+            },
+          ),
+        ),
+
+        const SizedBox(
+          height: 8,
+        ),
+
+        AuthPrimaryButton(
+          label: 'Create account',
+          loading: _isSigningUp,
+          onPressed: _signUp,
+        ),
+
+        const SizedBox(
+          height: 26,
+        ),
+
+        AuthSwitchLine(
+          question: 'Already have an account?',
+          linkText: 'Login',
+          onTap: _isSigningUp
+              ? null
+              : _backToLogin,
+        ),
+      ],
     );
   }
 
