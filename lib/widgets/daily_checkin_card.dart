@@ -6,6 +6,7 @@ import '../data/leaderboard_service.dart';
 import '../data/motivation.dart';
 import '../data/user_stats.dart';
 import '../pages/journal_page.dart';
+import 'motivation_dialog.dart';
 
 // =========================================================
 // DAILY CHECK-IN (Dashboard card) + DAILY MOTIVATION DIALOG
@@ -135,171 +136,15 @@ Future<void> maybeShowDailyMotivation(
     await showDialog<void>(
       context: context,
       builder: (context) {
-        return Dialog(
-          backgroundColor:
-              Colors.white,
-          surfaceTintColor:
-              Colors.white,
-          shape:
-              RoundedRectangleBorder(
-            borderRadius:
-                BorderRadius.circular(
-              26,
-            ),
+        return JimmyMotivationDialog(
+          greeting:
+              '${greetingForTime(DateTime.now())}, $firstName!',
+          dateText:
+              friendlyDate(
+            DateTime.now(),
           ),
-          child: ConstrainedBox(
-            constraints:
-                const BoxConstraints(
-              maxWidth: 400,
-            ),
-            child: Padding(
-              padding:
-                  const EdgeInsets.all(
-                28,
-              ),
-              child: Column(
-                mainAxisSize:
-                    MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 84,
-                    height: 84,
-                    padding:
-                        const EdgeInsets.all(
-                      12,
-                    ),
-                    decoration:
-                        const BoxDecoration(
-                      color: _softYellow,
-                      shape:
-                          BoxShape.circle,
-                    ),
-                    child: Image.asset(
-                      'assets/images/bee.png',
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-
-                  const SizedBox(
-                    height: 16,
-                  ),
-
-                  Text(
-                    '${greetingForTime(DateTime.now())}, $firstName!',
-                    textAlign:
-                        TextAlign.center,
-                    style:
-                        const TextStyle(
-                      fontSize: 21,
-                      fontWeight:
-                          FontWeight.w800,
-                      color: _darkColor,
-                    ),
-                  ),
-
-                  const SizedBox(
-                    height: 6,
-                  ),
-
-                  const Text(
-                    'Jimmy\'s motivation for you',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: _greyText,
-                      fontWeight:
-                          FontWeight.w600,
-                    ),
-                  ),
-
-                  const SizedBox(
-                    height: 14,
-                  ),
-
-                  Container(
-                    width:
-                        double.infinity,
-                    padding:
-                        const EdgeInsets.all(
-                      16,
-                    ),
-                    decoration:
-                        BoxDecoration(
-                      color: _softYellow,
-                      borderRadius:
-                          BorderRadius.circular(
-                        16,
-                      ),
-                    ),
-                    child: Text(
-                      '💪 ${sessionMotivation()}',
-                      textAlign:
-                          TextAlign.center,
-                      style:
-                          const TextStyle(
-                        fontSize: 15,
-                        fontWeight:
-                            FontWeight.w700,
-                        color: _darkColor,
-                        height: 1.45,
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(
-                    height: 14,
-                  ),
-
-                  const Text(
-                    'Take 1 minute to do your Daily check-in. Just tap your answers!',
-                    textAlign:
-                        TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: _greyText,
-                    ),
-                  ),
-
-                  const SizedBox(
-                    height: 20,
-                  ),
-
-                  SizedBox(
-                    width:
-                        double.infinity,
-                    child:
-                        ElevatedButton(
-                      onPressed: () {
-                        Navigator.pop(
-                          context,
-                        );
-                      },
-                      style:
-                          ElevatedButton
-                              .styleFrom(
-                        backgroundColor:
-                            _yellowColor,
-                        foregroundColor:
-                            _darkColor,
-                        elevation: 0,
-                        padding:
-                            const EdgeInsets
-                                .symmetric(
-                          vertical: 15,
-                        ),
-                      ),
-                      child: const Text(
-                        'Let\'s go!',
-                        style: TextStyle(
-                          fontWeight:
-                              FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          message:
+              sessionMotivation(),
         );
       },
     );
