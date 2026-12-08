@@ -278,6 +278,19 @@ class AssignmentDetailPage extends StatelessWidget {
                       '')
                   .toString();
 
+          final String requirement =
+              (data['requirement'] ??
+                      '')
+                  .toString();
+
+          final String aiText =
+              data['aiHelp'] is Map
+                  ? ((data['aiHelp']
+                              as Map)['text'] ??
+                          '')
+                      .toString()
+                  : '';
+
           final String evidenceLink =
               (data['evidenceLink'] ??
                       '')
@@ -358,6 +371,36 @@ class AssignmentDetailPage extends StatelessWidget {
                                     : info,
                               ),
                             ),
+
+                            if (requirement
+                                .isNotEmpty) ...[
+                              const SizedBox(
+                                height: 18,
+                              ),
+                              _detailSection(
+                                emoji: '📋',
+                                title:
+                                    'Requirement',
+                                child: _textBox(
+                                  requirement,
+                                ),
+                              ),
+                            ],
+
+                            if (aiText
+                                .isNotEmpty) ...[
+                              const SizedBox(
+                                height: 18,
+                              ),
+                              _detailSection(
+                                emoji: '🐝',
+                                title:
+                                    'Jimmy AI explains',
+                                child: _textBox(
+                                  aiText,
+                                ),
+                              ),
+                            ],
 
                             const SizedBox(
                               height: 18,

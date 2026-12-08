@@ -1748,3 +1748,114 @@ String achievementImage(
 /// Shown for hidden achievements that are still locked.
 const String hiddenAchievementImage =
     'assets/images/badges/hidden_locked.png';
+
+// ---------------------------------------------------------
+// TAKING BADGES BACK (after an assignment is deleted)
+// ---------------------------------------------------------
+//
+// Points from a deleted assignment are removed, so badges that
+// came from that assignment are removed too. Only badges based
+// on assignments (and points/level) can be taken back. Badges
+// for other things (streaks, journal, check-ins, profile,
+// challenges, leaderboard rank...) are kept forever.
+// ---------------------------------------------------------
+
+/// Metrics worked out only from the student's assignments
+/// (or from points, which go down when an assignment is deleted).
+const Set<AchievementMetric> assignmentBasedMetrics = {
+  AchievementMetric.totalAssignments,
+  AchievementMetric.completedAssignments,
+  AchievementMetric.earlyCompletions,
+  AchievementMetric.onTimeOrEarly,
+  AchievementMetric.lateCompletions,
+  AchievementMetric.highPriorityCompleted,
+  AchievementMetric.weekendCompletions,
+  AchievementMetric.points,
+  AchievementMetric.level,
+  AchievementMetric.nightCompletions,
+  AchievementMetric.luckyCompletions,
+  AchievementMetric.lastSecondCompletions,
+  AchievementMetric.bestDayCompletions,
+  AchievementMetric.bestWeekCompletions,
+  AchievementMetric.bestMonthCompletions,
+  AchievementMetric.flawlessRun,
+  AchievementMetric.plannedAssignments,
+  AchievementMetric.evidenceLinks,
+  AchievementMetric.morningCompletions,
+  AchievementMetric.keptDeadlines,
+  AchievementMetric.reflections,
+  AchievementMetric.onTimeRate,
+  AchievementMetric.clearedList,
+  AchievementMetric.detailedAssignments,
+  AchievementMetric.quickCompletions,
+  AchievementMetric.clearedNoLate,
+};
+
+/// A copy of [userData] without the given saved achievements.
+Map<String, dynamic> withoutAchievements(
+  Map<String, dynamic> userData,
+  Set<String> ids,
+) {
+  final Map<String, dynamic> copy = {...userData};
+
+  for (final String field in ['milestones', 'achievements']) {
+    final dynamic raw = copy[field];
+    if (raw is Map) {
+      copy[field] = Map<String, dynamic>.fromEntries(
+        raw.entries
+            .where((e) => !ids.contains(e.key.toString()))
+            .map((e) => MapEntry(e.key.toString(), e.value)),
+      );
+    }
+  }
+
+  return copy;
+}
+
+/// Saved achievements to take back after an assignment is
+/// deleted. [userData] must already hold the NEW stats, points
+/// and level. Collection badges ("unlock N badges") are checked
+/// again after the others are removed.
+Set<String> achievementsToRevoke(
+  Map<String, dynamic> userData,
+) {
+  final Map<String, DateTime> saved = savedUnlocks(userData);
+
+  if (saved.isEmpty) {
+    return {};
+  }
+
+  final Map<AchievementMetric, int> values =
+      achievementValuesFromUser(userData);
+
+  final Set<String> revoke = {};
+
+  for (final Achievement a in allAchievements) {
+    if (saved.containsKey(a.id) &&
+        assignmentBasedMetrics.contains(a.metric) &&
+        !isAchievementReached(a, values[a.metric] ?? 0)) {
+      revoke.add(a.id);
+    }
+  }
+
+  if (revoke.isEmpty) {
+    return revoke;
+  }
+
+  // Collection badges count the others: check them again.
+  for (final AchievementProgress item in achievementProgressForUser(
+    withoutAchievements(userData, revoke),
+  )) {
+    final AchievementMetric m = item.achievement.metric;
+    final bool isCollection = m == AchievementMetric.unlockedCount ||
+        m == AchievementMetric.hiddenUnlocked;
+
+    if (isCollection &&
+        saved.containsKey(item.achievement.id) &&
+        !isAchievementReached(item.achievement, item.current)) {
+      revoke.add(item.achievement.id);
+    }
+  }
+
+  return revoke;
+}

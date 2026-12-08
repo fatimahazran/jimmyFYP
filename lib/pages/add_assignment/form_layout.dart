@@ -175,6 +175,42 @@ extension _AddAssignmentForm on _AddAssignmentPageState {
                           .notes_outlined,
                       maxLines: 3,
                     ),
+
+                    const SizedBox(
+                      height: 18,
+                    ),
+
+                    _buildLabel(
+                      'Assignment requirement',
+                      isOptional: true,
+                    ),
+
+                    const SizedBox(
+                      height: 6,
+                    ),
+
+                    const Text(
+                      'Paste the brief from your lecturer. '
+                      'Jimmy AI 🐝 uses it to explain what the assignment wants.',
+                      style: TextStyle(
+                        color: _AddAssignmentPageState.greyText,
+                        fontSize: 12,
+                      ),
+                    ),
+
+                    const SizedBox(
+                      height: 8,
+                    ),
+
+                    _buildTextField(
+                      controller:
+                          _requirementController,
+                      hint:
+                          'Example: Write a 1500-word report on... Include an introduction, ...',
+                      icon: Icons
+                          .assignment_outlined,
+                      maxLines: 6,
+                    ),
                   ],
                 ),
               ),
@@ -315,6 +351,12 @@ extension _AddAssignmentForm on _AddAssignmentPageState {
                   crossAxisAlignment:
                       CrossAxisAlignment.start,
                   children: [
+                    _buildJimmyAiCard(),
+
+                    const SizedBox(
+                      height: 20,
+                    ),
+
                     _buildReflectionSection(),
 
                     const SizedBox(

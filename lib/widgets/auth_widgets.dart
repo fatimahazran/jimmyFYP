@@ -95,26 +95,38 @@ class _FloatingBeeState extends State<FloatingBee>
   Widget build(
     BuildContext context,
   ) {
-    return AnimatedBuilder(
-      animation: _controller,
-      child: widget.child,
-      builder: (context, child) {
-        final double t =
-            Curves.easeInOut.transform(
-          _controller.value,
-        );
+    // Respect "reduce motion" on the device.
+    if (MediaQuery.of(context).disableAnimations) {
+      return widget.child;
+    }
 
-        return Transform.translate(
-          offset: Offset(
-            0,
-            -6 * t,
-          ),
-          child: Transform.rotate(
-            angle: (t - 0.5) * 0.1,
-            child: child,
-          ),
-        );
-      },
+    // RepaintBoundary: only the bee is redrawn each frame,
+    // not the card (and honeycomb pattern) around it. This
+    // keeps pages smooth on phones.
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _controller,
+        child: RepaintBoundary(
+          child: widget.child,
+        ),
+        builder: (context, child) {
+          final double t =
+              Curves.easeInOut.transform(
+            _controller.value,
+          );
+
+          return Transform.translate(
+            offset: Offset(
+              0,
+              -6 * t,
+            ),
+            child: Transform.rotate(
+              angle: (t - 0.5) * 0.1,
+              child: child,
+            ),
+          );
+        },
+      ),
     );
   }
 }
@@ -395,7 +407,10 @@ class _HiveHillState extends State<_HiveHill>
     // because emoji drawn straight onto a canvas show as
     // empty boxes on Flutter Web (a Text widget loads the
     // emoji font automatically).
-    return LayoutBuilder(
+    // RepaintBoundary keeps the moving bees from redrawing
+    // the rest of the login page every frame.
+    return RepaintBoundary(
+      child: LayoutBuilder(
       builder: (context, constraints) {
         final double w =
             constraints.maxWidth;
@@ -469,6 +484,7 @@ class _HiveHillState extends State<_HiveHill>
           ],
         );
       },
+      ),
     );
   }
 }

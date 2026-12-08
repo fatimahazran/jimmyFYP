@@ -1620,7 +1620,9 @@ class _BobbingCrownState extends State<_BobbingCrown>
   Widget build(
     BuildContext context,
   ) {
-    return AnimatedBuilder(
+    // RepaintBoundary: only the crown is redrawn each frame.
+    return RepaintBoundary(
+      child: AnimatedBuilder(
       animation: _controller,
       child: const Text(
         '👑',
@@ -1645,6 +1647,7 @@ class _BobbingCrownState extends State<_BobbingCrown>
           ),
         );
       },
+      ),
     );
   }
 }

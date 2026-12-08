@@ -590,55 +590,96 @@ Future<void> showNotificationsPanel(
     );
   }
 
+  // Phones: a bottom sheet (full width, slides up).
+  // Tablets and laptops: a panel that drops from the bell.
+  final bool phone =
+      MediaQuery.sizeOf(context).width < 600;
+
+  Widget panelContent() {
+    return Material(
+      type: MaterialType.transparency,
+      child: JimmyNotificationsBuilder(
+        builder: (
+          context,
+          data,
+        ) {
+          return _NotificationsPanelContent(
+            data: data,
+            highlightSince: previousLastSeen,
+            sheet: phone,
+          );
+        },
+      ),
+    );
+  }
+
   await showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
     barrierLabel: 'Close notifications',
-    barrierColor:
-        Colors.black.withValues(
-      alpha: 0.18,
+    // Dark enough that the panel stands out from the page.
+    barrierColor: Colors.black.withValues(
+      alpha: 0.45,
     ),
-    transitionDuration:
-        const Duration(
-      milliseconds: 200,
+    transitionDuration: const Duration(
+      milliseconds: 220,
     ),
     pageBuilder: (
       dialogContext,
       animation,
       secondaryAnimation,
     ) {
-      final double screenWidth =
-          MediaQuery.of(dialogContext)
-              .size
-              .width;
+      final Size screen =
+          MediaQuery.sizeOf(dialogContext);
 
-      final bool small =
-          screenWidth < 600;
+      if (phone) {
+        return Align(
+          alignment: Alignment.bottomCenter,
+          child: Container(
+            width: double.infinity,
+            constraints: BoxConstraints(
+              maxHeight: screen.height * 0.85,
+            ),
+            clipBehavior: Clip.antiAlias,
+            decoration: const BoxDecoration(
+              color: _cream,
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(26),
+              ),
+            ),
+            child: SafeArea(
+              top: false,
+              child: panelContent(),
+            ),
+          ),
+        );
+      }
 
       return SafeArea(
         child: Align(
           alignment: Alignment.topRight,
           child: Padding(
-            padding: EdgeInsets.only(
+            padding: const EdgeInsets.only(
               top: 84,
-              right: small ? 12 : 40,
+              right: 40,
               left: 12,
             ),
-            // Sticker panel: cream, honey border, solid shadow.
+            // Sticker panel: cream, dark border, solid shadow.
             child: Container(
               width: math.min(
                 420,
-                screenWidth - 24,
+                screen.width - 24,
               ),
-              constraints:
-                  const BoxConstraints(
-                maxHeight: 560,
+              constraints: BoxConstraints(
+                maxHeight: math.min(
+                  560,
+                  screen.height - 120,
+                ),
               ),
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 color: _cream,
-                borderRadius:
-                    BorderRadius.circular(
+                borderRadius: BorderRadius.circular(
                   24,
                 ),
                 border: Border.all(
@@ -655,22 +696,7 @@ Future<void> showNotificationsPanel(
                   ),
                 ],
               ),
-              child: Material(
-                type: MaterialType.transparency,
-                child:
-                    JimmyNotificationsBuilder(
-                  builder: (
-                    context,
-                    data,
-                  ) {
-                    return _NotificationsPanelContent(
-                      data: data,
-                      highlightSince:
-                          previousLastSeen,
-                    );
-                  },
-                ),
-              ),
+              child: panelContent(),
             ),
           ),
         ),
@@ -682,6 +708,22 @@ Future<void> showNotificationsPanel(
       secondaryAnimation,
       child,
     ) {
+      if (phone) {
+        // Slides up from the bottom.
+        return SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 1),
+            end: Offset.zero,
+          ).animate(
+            CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOutCubic,
+            ),
+          ),
+          child: child,
+        );
+      }
+
       // Drops in from the bell.
       final Animation<double> curved =
           CurvedAnimation(
@@ -712,9 +754,13 @@ class _NotificationsPanelContent
 
   final DateTime? highlightSince;
 
+  /// Shown as a phone bottom sheet (adds a drag handle).
+  final bool sheet;
+
   const _NotificationsPanelContent({
     required this.data,
     required this.highlightSince,
+    this.sheet = false,
   });
 
   bool _isNew(
@@ -758,11 +804,32 @@ class _NotificationsPanelContent
                 ),
               ),
 
+              // Drag handle (phone bottom sheet).
+              if (sheet)
+                Positioned(
+                  top: 8,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: Container(
+                      width: 42,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(
+                          alpha: 0.45,
+                        ),
+                        borderRadius: BorderRadius.circular(
+                          4,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
               Padding(
-                padding:
-                    const EdgeInsets.fromLTRB(
+                padding: EdgeInsets.fromLTRB(
                   18,
-                  16,
+                  sheet ? 24 : 16,
                   8,
                   16,
                 ),

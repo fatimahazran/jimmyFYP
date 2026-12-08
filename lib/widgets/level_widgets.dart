@@ -771,184 +771,328 @@ class _LevelUpDialogState extends State<_LevelUpDialog>
             ? jimmyLevels[level.level]
             : null;
 
+    final bool phone =
+        MediaQuery.sizeOf(context).width < 600;
+
     return Dialog(
-      backgroundColor: Colors.white,
-      surfaceTintColor: Colors.white,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(
-          24,
-        ),
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: phone ? 18 : 40,
+        vertical: 24,
       ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(
-          maxWidth: 360,
+          maxWidth: 380,
         ),
-        child: Stack(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(
-                28,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text(
-                    'LEVEL UP!',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 2,
-                      color: _greyText,
-                    ),
-                  ),
-
-                  const SizedBox(
-                    height: 18,
-                  ),
-
-                  // Emoji pops in with a bounce.
-                  TweenAnimationBuilder<double>(
-                    tween: Tween(
-                      begin: 0,
-                      end: 1,
-                    ),
-                    duration: const Duration(
-                      milliseconds: 900,
-                    ),
-                    curve: Curves.elasticOut,
-                    builder: (context, scale, child) {
-                      return Transform.scale(
-                        scale: scale,
-                        child: child,
-                      );
-                    },
-                    child: Container(
-                      width: 104,
-                      height: 104,
-                      alignment: Alignment.center,
-                      decoration: ShapeDecoration(color: _yellowColor, shadows: [
-                          BoxShadow(
-                            color: _yellowColor.withValues(
-                              alpha: 0.55,
-                            ),
-                            blurRadius: 28,
-                            spreadRadius: 4,
-                          ),
-                        ], shape: const HexagonBorder(),),
-                      child: Text(
-                        level.emoji,
-                        style: const TextStyle(
-                          fontSize: 52,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(
-                    height: 20,
-                  ),
-
-                  Text(
-                    'Level ${level.level}',
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: _greyText,
-                    ),
-                  ),
-
-                  const SizedBox(
-                    height: 2,
-                  ),
-
-                  Text(
-                    level.name,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w800,
-                      color: _darkColor,
-                    ),
-                  ),
-
-                  const SizedBox(
-                    height: 16,
-                  ),
-
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _softYellow,
-                      borderRadius: BorderRadius.circular(
-                        14,
-                      ),
-                    ),
-                    child: Text(
-                      next == null
-                          ? 'You reached the highest level. You are the Queen Bee! 👑'
-                          : 'Next: ${next.emoji} ${next.name} at ${next.minPoints} points',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: _darkColor,
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(
-                    height: 22,
-                  ),
-
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.pop(
-                          context,
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _yellowColor,
-                        foregroundColor: _darkColor,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            14,
-                          ),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 15,
-                        ),
-                      ),
-                      child: const Text(
-                        'Awesome!',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+        // Sticker card: dark border + solid shadow.
+        child: Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFF9EC),
+            borderRadius: BorderRadius.circular(
+              28,
             ),
+            border: Border.all(
+              color: _darkColor,
+              width: 1.5,
+            ),
+            boxShadow: const [
+              BoxShadow(
+                color: _darkColor,
+                offset: Offset(
+                  0,
+                  6,
+                ),
+              ),
+            ],
+          ),
+          child: Stack(
+            children: [
+              SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // ---------- Header (dark hive) ----------
+                    Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Color(0xFF232838),
+                            Color(0xFF12141D),
+                          ],
+                        ),
+                      ),
+                      child: Stack(
+                        alignment: Alignment.topCenter,
+                        children: [
+                          const Positioned.fill(
+                            child: CustomPaint(
+                              painter: HoneycombPainter(),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              20,
+                              22,
+                              20,
+                              24,
+                            ),
+                            child: Column(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: _yellowColor,
+                                    borderRadius: BorderRadius.circular(
+                                      20,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    'LEVEL UP! 🎉',
+                                    style: GoogleFonts.fredoka(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 1,
+                                      color: _darkColor,
+                                    ),
+                                  ),
+                                ),
 
-            // Confetti on top (does not block taps).
-            Positioned.fill(
-              child: IgnorePointer(
-                child: CustomPaint(
-                  painter: _ConfettiPainter(
-                    progress: _confetti,
+                                const SizedBox(
+                                  height: 18,
+                                ),
+
+                                // Level badge pops in with a bounce.
+                                TweenAnimationBuilder<double>(
+                                  tween: Tween(
+                                    begin: 0,
+                                    end: 1,
+                                  ),
+                                  duration: const Duration(
+                                    milliseconds: 900,
+                                  ),
+                                  curve: Curves.elasticOut,
+                                  builder: (context, scale, child) {
+                                    return Transform.scale(
+                                      scale: scale,
+                                      child: child,
+                                    );
+                                  },
+                                  child: FloatingBee(
+                                    child: HexBadge(
+                                      size: 104,
+                                      color: _yellowColor,
+                                      glowColor: _yellowColor,
+                                      child: Text(
+                                        level.emoji,
+                                        style: const TextStyle(
+                                          fontSize: 50,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+
+                                const SizedBox(
+                                  height: 16,
+                                ),
+
+                                Text(
+                                  'Level ${level.level}',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFFD0D2D8),
+                                  ),
+                                ),
+
+                                Text(
+                                  level.name,
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.fredoka(
+                                    fontSize: 32,
+                                    fontWeight: FontWeight.w700,
+                                    color: _yellowColor,
+                                    height: 1.15,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // ---------- Body (cream, dotted) ----------
+                    Stack(
+                      children: [
+                        const Positioned.fill(
+                          child: CustomPaint(
+                            painter: AuthDotsPainter(),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            20,
+                            20,
+                            20,
+                            22,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // Next level in a sticker card.
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 14,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(
+                                    16,
+                                  ),
+                                  border: Border.all(
+                                    color: const Color(0xFFEDE3C8),
+                                    width: 1.5,
+                                  ),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Color(0xFFEDE3C8),
+                                      offset: Offset(
+                                        0,
+                                        4,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  children: [
+                                    Text(
+                                      next?.emoji ?? '👑',
+                                      style: const TextStyle(
+                                        fontSize: 26,
+                                      ),
+                                    ),
+                                    const SizedBox(
+                                      width: 12,
+                                    ),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            next == null
+                                                ? 'Highest level reached'
+                                                : 'NEXT LEVEL',
+                                            style: const TextStyle(
+                                              fontSize: 10.5,
+                                              fontWeight: FontWeight.w800,
+                                              letterSpacing: 1,
+                                              color: Color(0xFFC98B1C),
+                                            ),
+                                          ),
+                                          const SizedBox(
+                                            height: 2,
+                                          ),
+                                          Text(
+                                            next == null
+                                                ? 'You are the Queen Bee! 👑'
+                                                : '${next.name} at ${next.minPoints} points',
+                                            style: const TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w700,
+                                              color: _darkColor,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                              const SizedBox(
+                                height: 20,
+                              ),
+
+                              DecoratedBox(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(
+                                    14,
+                                  ),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: _darkColor,
+                                      offset: Offset(
+                                        0,
+                                        4,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                child: ElevatedButton(
+                                  onPressed: () {
+                                    Navigator.pop(
+                                      context,
+                                    );
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: _yellowColor,
+                                    foregroundColor: _darkColor,
+                                    elevation: 0,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        14,
+                                      ),
+                                      side: const BorderSide(
+                                        color: _darkColor,
+                                        width: 1.5,
+                                      ),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 15,
+                                    ),
+                                  ),
+                                  child: const Text(
+                                    'Awesome!',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              // Confetti on top (does not block taps).
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: _ConfettiPainter(
+                      progress: _confetti,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

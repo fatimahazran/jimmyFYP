@@ -929,7 +929,14 @@ void addActivityDayToBatch(
 /// Recalculates users/{uid}.stats from the real data.
 /// Call after saving or deleting an assignment, and when
 /// the Dashboard opens. Safe to call many times.
-Future<UserStats?> refreshUserStats() async {
+/// Recalculates the stats, achievements and leaderboard entry.
+///
+/// [afterDelete]: an assignment was just deleted, so badges that
+/// came from assignments and are no longer earned are taken back
+/// (like the points). See achievementsToRevoke().
+Future<UserStats?> refreshUserStats({
+  bool afterDelete = false,
+}) async {
   final User? user =
       FirebaseAuth.instance.currentUser;
 
@@ -959,7 +966,7 @@ Future<UserStats?> refreshUserStats() async {
             )
             .get();
 
-    final Map<String, dynamic> userData =
+    Map<String, dynamic> userData =
         userDoc.data() ?? {};
 
     final dynamic settings =
@@ -1000,6 +1007,36 @@ Future<UserStats?> refreshUserStats() async {
         levelForPoints(
       points,
     );
+
+    // =====================================================
+    // TAKE BACK BADGES (only after deleting an assignment)
+    // =====================================================
+
+    Set<String> revoked = {};
+
+    if (afterDelete) {
+      revoked = achievementsToRevoke(
+        {
+          ...userData,
+          'level': levelInfo.current.level,
+          'stats': {
+            ...stats.toMap(),
+            'rank': (userData['stats'] is Map)
+                ? ((userData['stats'] as Map)['rank'] ?? 0)
+                : 0,
+          },
+        },
+      );
+
+      if (revoked.isNotEmpty) {
+        // Everything below (title, showcase, leaderboard,
+        // new unlocks) now works without these badges.
+        userData = withoutAchievements(
+          userData,
+          revoked,
+        );
+      }
+    }
 
     // =====================================================
     // LEADERBOARD (lib/data/leaderboard_service.dart)
@@ -1180,6 +1217,40 @@ Future<UserStats?> refreshUserStats() async {
     if (newlyUnlocked.isNotEmpty) {
       update['achievements'] =
           newlyUnlocked;
+    }
+
+    if (revoked.isNotEmpty) {
+      update['achievements'] = {
+        ...newlyUnlocked,
+        for (final String id in revoked)
+          id: FieldValue.delete(),
+      };
+
+      update['milestones'] = {
+        for (final String id in revoked)
+          id: FieldValue.delete(),
+      };
+
+      // Stop using a title or showcase badge that was taken back.
+      if (revoked.contains(
+        (userData['equippedTitle'] ?? '').toString(),
+      )) {
+        update['equippedTitle'] =
+            FieldValue.delete();
+      }
+
+      final dynamic showcase =
+          userData['showcase'];
+
+      if (showcase is List &&
+          showcase.any(
+            (id) => revoked.contains(id.toString()),
+          )) {
+        update['showcase'] = showcase
+            .map((id) => id.toString())
+            .where((id) => !revoked.contains(id))
+            .toList();
+      }
     }
 
     if (newChallenges.isNotEmpty) {

@@ -95,20 +95,44 @@ class _PointsRewardDialog extends StatelessWidget {
             ? before.progress
             : 0;
 
+    final bool phone =
+        MediaQuery.sizeOf(context).width < 600;
+
     return Dialog(
-      backgroundColor: _cream,
-      surfaceTintColor: _cream,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(
-          28,
-        ),
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: phone ? 18 : 40,
+        vertical: 24,
       ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(
-          maxWidth: 380,
+          maxWidth: 400,
         ),
-        child: SingleChildScrollView(
+        // Sticker card: dark border + solid shadow.
+        child: Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: _cream,
+            borderRadius: BorderRadius.circular(
+              28,
+            ),
+            border: Border.all(
+              color: _darkColor,
+              width: 1.5,
+            ),
+            boxShadow: const [
+              BoxShadow(
+                color: _darkColor,
+                offset: Offset(
+                  0,
+                  6,
+                ),
+              ),
+            ],
+          ),
+          child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -126,6 +150,7 @@ class _PointsRewardDialog extends StatelessWidget {
                   ),
                 ),
                 child: Stack(
+                  alignment: Alignment.topCenter,
                   children: [
                     const Positioned.fill(
                       child: CustomPaint(
@@ -192,6 +217,7 @@ class _PointsRewardDialog extends StatelessWidget {
                             builder: (context, value, _) {
                               return Text(
                                 '+$value points',
+                                textAlign: TextAlign.center,
                                 style: GoogleFonts.fredoka(
                                   fontSize: 34,
                                   fontWeight: FontWeight.w700,
@@ -208,6 +234,7 @@ class _PointsRewardDialog extends StatelessWidget {
 
                           const Text(
                             'Nice work, keep buzzing! 🐝',
+                            textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 13,
                               color: Color(0xFFD0D2D8),
@@ -349,6 +376,7 @@ class _PointsRewardDialog extends StatelessWidget {
               ),
             ],
           ),
+        ),
         ),
       ),
     );

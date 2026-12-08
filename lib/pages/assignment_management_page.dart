@@ -411,7 +411,8 @@ class _AssignmentManagementPageState
     final String? pointsNote =
         pointsEarned > 0
             ? '\n\n⭐ This assignment earned $pointsEarned points. '
-                'Deleting it will remove these points.'
+                'Deleting it will remove these points, and any badges '
+                'you no longer qualify for.'
             : null;
 
     final bool? confirmed =
@@ -558,8 +559,11 @@ class _AssignmentManagementPageState
 
       await batch.commit();
 
-      // Recalculate statistics (runs in the background).
-      refreshUserStats();
+      // Recalculate statistics (runs in the background) and
+      // take back badges this assignment had earned.
+      refreshUserStats(
+        afterDelete: true,
+      );
 
       if (!mounted) {
         return;
